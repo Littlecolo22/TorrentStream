@@ -765,3 +765,29 @@ header{
 .cinematic-toggle{min-width:68px;justify-content:center}.cinematic-toggle.enabled{border-color:rgba(207,255,177,.48);background:linear-gradient(135deg,rgba(183,244,119,.2),rgba(255,255,255,.07));box-shadow:0 0 18px rgba(183,244,119,.1),inset 0 1px rgba(255,255,255,.16)}
 @media(max-width:760px){.shell.cinematic-backdrop-on::before{inset:-20px;filter:blur(22px) saturate(120%);opacity:.5}}
 @media(prefers-reduced-transparency:reduce){.shell.cinematic-backdrop-on::before{opacity:.28;filter:blur(12px)}}
+
+
+/* Flat navigation: remove pill/rounded boxes around labels */
+.sidebar .nav{
+  border-radius:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding-left:12px;
+  position:relative;
+}
+.sidebar .nav.active{
+  color:#c9f2a8;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.sidebar .nav.active::after{
+  content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;
+  border-radius:0 3px 3px 0;background:#b7f477;
+  box-shadow:0 0 12px rgba(183,244,119,.42);
+}
+.sidebar .nav::before{border:0;border-radius:50%;}
+@media(max-width:760px){
+  .sidebar .nav{border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .sidebar .nav.active{background:transparent!important}
+}
