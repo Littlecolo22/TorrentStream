@@ -851,3 +851,12 @@ header{
 }
 .sidebar button.nav.active { color:#c9f2a8!important; }
 .sidebar button.nav:focus-visible { outline:0!important; }
+
+
+/* Settings controls */
+.settings-group{margin-bottom:22px}
+.preference-select,.preference-input{min-width:150px;max-width:48%;background:#24262b;border:1px solid #41434a;border-radius:7px;color:#f3f4f6;padding:9px 11px;font:12px 'DM Sans',sans-serif}
+.preference-select:focus,.preference-input:focus{outline:1px solid #b4f36b;border-color:#b4f36b}
+.settings-group input[type="checkbox"]{width:18px;height:18px;accent-color:#b4f36b;cursor:pointer;flex:0 0 auto}
+.settings-group .setting-row>strong{font-size:11px;color:#b4f36b;font-weight:600}
+@media(max-width:760px){.preference-select,.preference-input{max-width:100%;width:100%}}
