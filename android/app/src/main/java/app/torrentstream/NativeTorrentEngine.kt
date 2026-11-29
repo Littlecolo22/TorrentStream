@@ -138,6 +138,20 @@ class NativeTorrentEngine(context: Context) {
         }.onFailure { setError(it.message ?: "Could not select the video file from torrent metadata.") }
     }
 
+    @Synchronized
+    fun pauseDownload(): Boolean {
+        val current = handle ?: return false
+        if (!current.isValid() || phase !in setOf("downloading", "metadata", "connecting")) return false
+        return runCatching { current.pause(); phase = "paused"; true }.getOrDefault(false)
+    }
+
+    @Synchronized
+    fun resumeDownload(): Boolean {
+        val current = handle ?: return false
+        if (!current.isValid() || phase != "paused") return false
+        return runCatching { current.resume(); phase = "downloading"; true }.getOrDefault(false)
+    }
+
     fun playbackFile(): File? {
         val current = handle ?: return null
         if (!current.isValid() || fileIndex < 0) return null
