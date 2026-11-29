@@ -10,6 +10,8 @@ import org.libtorrent4j.TorrentHandle
 import org.libtorrent4j.alerts.AddTorrentAlert
 import org.libtorrent4j.alerts.Alert
 import org.libtorrent4j.alerts.AlertType
+import org.libtorrent4j.alerts.MetadataReceivedAlert
+import org.libtorrent4j.alerts.TorrentFinishedAlert
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -51,10 +53,10 @@ class NativeTorrentEngine(context: Context) {
                     selectVideoFile(torrent)
                 }
                 AlertType.METADATA_RECEIVED -> {
-                    selectVideoFile(alert.handle())
+                    selectVideoFile((alert as MetadataReceivedAlert).handle())
                 }
                 AlertType.TORRENT_FINISHED -> {
-                    val torrent = alert.handle()
+                    val torrent = (alert as TorrentFinishedAlert).handle()
                     executor.execute { finishDownload(torrent) }
                 }
                 else -> Unit
@@ -71,7 +73,7 @@ class NativeTorrentEngine(context: Context) {
             setError("A valid BitTorrent magnet link is required.")
             return false
         }
-        if (phase == "connecting" || phase == "metadata" || phase == "downloading") {
+        if (phase == "starting" || phase == "connecting" || phase == "metadata" || phase == "downloading") {
             setError("A native torrent download is already active.")
             return false
         }
@@ -160,6 +162,7 @@ class NativeTorrentEngine(context: Context) {
             .toString()
     }
 
+    @Synchronized
     private fun finishDownload(torrent: TorrentHandle) {
         if (phase == "complete" || fileIndex < 0) return
         try {
