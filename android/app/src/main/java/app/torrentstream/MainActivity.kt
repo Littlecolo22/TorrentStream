@@ -119,7 +119,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun controlNativeTorrent(action: String): Boolean {
+        fun controlNativeTorrent(action: String, hash: String?): Boolean {
             val serviceAction = when (action.lowercase()) {
                 "pause" -> TorrentDownloadService.ACTION_PAUSE
                 "resume" -> TorrentDownloadService.ACTION_RESUME
@@ -127,11 +127,16 @@ class MainActivity : AppCompatActivity() {
                 else -> return false
             }
             return runCatching {
-                val intent = Intent(this@MainActivity, TorrentDownloadService::class.java).setAction(serviceAction)
+                val intent = Intent(this@MainActivity, TorrentDownloadService::class.java).setAction(serviceAction).putExtra(TorrentDownloadService.EXTRA_HASH, hash)
                 if (serviceAction == TorrentDownloadService.ACTION_STOP) startService(intent)
                 else androidx.core.content.ContextCompat.startForegroundService(this@MainActivity, intent)
                 true
             }.getOrDefault(false)
+        }
+
+        @JavascriptInterface
+        fun nativeTorrentList(): String {
+            return NativeTorrentEngine.activeInstance?.statusListJson() ?: "[]"
         }
 
         @JavascriptInterface
