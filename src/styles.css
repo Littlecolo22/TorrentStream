@@ -1992,23 +1992,15 @@ body{
 }
 
 
-/* Five additional recent movie picks beneath the Discover feature hero */
-.featured-movies-section{margin:8px 0 28px;padding:0 2px}
-.featured-movies-section .home-catalog-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:8px}
-.featured-movies-section .home-catalog-head h3{margin:0;font-size:19px;font-weight:700;letter-spacing:-.35px}
-.featured-movies-section .home-catalog-head p{margin:5px 0 0;color:var(--muted,#9da7b6);font-size:12px}
-.featured-movies-row{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(142px,174px)!important;overflow-x:auto!important;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;gap:15px!important;padding:10px 2px 18px!important}
-.featured-movies-row::-webkit-scrollbar{display:none}
-.featured-movie-card{scroll-snap-align:start;min-width:0;text-align:left}
-.featured-movie-card .cover{height:224px!important;overflow:hidden;border-radius:12px!important;background:#17191f}
-.featured-movie-card .cover img{width:100%;height:100%;object-fit:cover;transition:transform .28s ease}
-.featured-movie-card:hover .cover img{transform:scale(1.045)}
-.featured-movie-card .media-info{padding:9px 2px 2px}
-.featured-movie-card .media-info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.swipe-hint{flex:none;color:var(--muted,#9da7b6);font-size:9px;font-weight:700;letter-spacing:1.2px}
-.swipe-hint span{font-size:15px;margin-left:4px}
+/* Swipe between full-size featured movie posters at the top of Discover */
+.featured-hero-carousel{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:10px 0 38px;border-radius:22px}
+.featured-hero-carousel::-webkit-scrollbar{display:none}
+.featured-hero-carousel .featured-hero-slide{flex:0 0 100%;width:100%;min-width:100%;margin:0;border-radius:0;scroll-snap-align:start;scroll-snap-stop:always}
+.featured-hero-carousel .featured-hero-slide:first-child{border-radius:22px 0 0 22px}
+.featured-hero-carousel .featured-hero-slide:last-child{border-radius:0 22px 22px 0}
 @media(max-width:760px){
- .featured-movies-section{margin:4px 0 24px;padding:0}
- .featured-movies-row{grid-auto-columns:minmax(124px,38vw)!important;gap:12px!important;padding:9px 1px 16px!important}
- .featured-movie-card .cover{height:clamp(165px,52vw,205px)!important}
+ .featured-hero-carousel{margin:8px -2px 29px;border-radius:15px}
+ .featured-hero-carousel .featured-hero-slide{min-height:300px;padding:20px}
+ .featured-hero-carousel .featured-hero-slide:first-child{border-radius:15px 0 0 15px}
+ .featured-hero-carousel .featured-hero-slide:last-child{border-radius:0 15px 15px 0}
 }
