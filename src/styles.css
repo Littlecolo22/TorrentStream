@@ -2004,3 +2004,39 @@ body{
  .featured-hero-carousel .featured-hero-slide:first-child{border-radius:15px 0 0 15px}
  .featured-hero-carousel .featured-hero-slide:last-child{border-radius:0 15px 15px 0}
 }
+
+
+/* Force featured posters into a single horizontal, swipeable track */
+.featured-hero-carousel{
+  display:grid!important;
+  grid-auto-flow:column!important;
+  grid-template-columns:none!important;
+  grid-auto-columns:100%!important;
+  align-items:stretch!important;
+  justify-content:start!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  touch-action:pan-x pan-y!important;
+  scroll-snap-type:x mandatory!important;
+  scroll-behavior:smooth!important;
+  gap:0!important;
+  width:100%!important;
+  max-width:100%!important;
+}
+.featured-hero-carousel>.featured-hero-slide{
+  display:flex!important;
+  position:relative!important;
+  inset:auto!important;
+  grid-column:auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:auto!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  scroll-snap-align:start!important;
+}
+@media(max-width:760px){
+  .featured-hero-carousel{width:calc(100% + 4px)!important;max-width:none!important}
+  .featured-hero-carousel>.featured-hero-slide{min-height:300px!important}
+}
