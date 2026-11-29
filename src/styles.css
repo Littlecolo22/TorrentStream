@@ -2639,3 +2639,6 @@ html{scroll-behavior:auto}
   .featured-stage .featured-hero-slide{justify-content:center!important;padding:20px!important}
   .featured-stage .nuvio-hero-copy{width:92%!important;padding:16px 8px!important}
 }
+
+/* Remove the content wrapper's top inset above the full-bleed featured artwork. */
+.content.content-featured-home{padding-top:0!important}
