@@ -36,7 +36,15 @@ class NativeTorrentDataSource(
             ?: throw IOException("The torrent video is not ready yet.")
         val requested = java.io.File(path).canonicalFile
         if (requested != expected) throw IOException("Requested file is not the active torrent video.")
-        if (!requested.exists()) throw IOException("Torrent storage file has not been created.")
+        val createDeadline = System.currentTimeMillis() + 60000L
+        while (!requested.exists() && !closed && System.currentTimeMillis() < createDeadline) {
+            try { Thread.sleep(150) } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw IOException("Torrent playback was interrupted while opening.")
+            }
+        }
+        if (closed) throw IOException("Torrent playback was cancelled.")
+        if (!requested.exists()) throw IOException("Torrent storage file was not created in time.")
         file = RandomAccessFile(requested, "r")
         uri = dataSpec.uri
         position = dataSpec.position
