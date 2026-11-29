@@ -1917,3 +1917,23 @@ body{
     clip-path:inset(0 round 26px)!important;
   }
 }
+
+
+/* Subtle ambient glow around the floating glass navigation dock */
+.netflix-sidebar,
+.netflix-sidebar.open{
+  box-shadow:
+    0 0 10px rgba(210,225,255,.10),
+    0 0 24px rgba(145,175,255,.13),
+    0 12px 38px rgba(0,0,0,.24)!important;
+  filter:drop-shadow(0 0 8px rgba(175,205,255,.12));
+}
+@media(max-width:760px){
+  .netflix-sidebar,.netflix-sidebar.open{
+    box-shadow:
+      0 0 12px rgba(220,232,255,.12),
+      0 0 28px rgba(145,175,255,.16),
+      0 12px 38px rgba(0,0,0,.28)!important;
+    filter:drop-shadow(0 0 9px rgba(175,205,255,.14));
+  }
+}
