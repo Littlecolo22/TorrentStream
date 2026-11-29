@@ -27,7 +27,7 @@ export default function VideoPlayer({stream,onClose}){
   try{
    if(stream.kind==='torrent'){
     setStatus('Starting browser torrent engine…');
-    import('webtorrent').then(({default:WebTorrent})=>{
+    import('webtorrent/dist/webtorrent.min.js').then(({default:WebTorrent})=>{
      if(disposed)return;
      if(!WebTorrent.WEBRTC_SUPPORT){fail('This browser does not support WebRTC torrent peers. Try an updated Chrome, Firefox, or Safari browser.');return}
      const client=new WebTorrent();torrentClient=client;
