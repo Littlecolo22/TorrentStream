@@ -18,7 +18,7 @@ export function inspectStream(stream){
   if(!stream||typeof stream!=='object')return{stream:null,reason:'Provider returned an empty or invalid stream entry.'};
   const rawUrl=typeof stream.url==='string'?stream.url.trim():'';
   if(!rawUrl){
-    if(stream.infoHash)return inspectTorrent(stream);
+    if(stream.infoHash)return{stream:null,reason:'Torrent reference detected. Browser torrent playback is not enabled in this build.'};
     if(stream.magnet||stream.fileIdx!==undefined)return{stream:null,reason:'Torrent reference is incomplete; a valid info-hash is required.'};
     if(stream.externalUrl)return{stream:null,reason:'Provider returned an external page, not a direct media URL.'};
     return{stream:null,reason:'No direct media URL was included.'};
