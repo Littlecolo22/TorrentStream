@@ -1,0 +1,207 @@
+package app.torrentstream
+
+import android.content.Context
+import org.json.JSONObject
+import org.libtorrent4j.AlertListener
+import org.libtorrent4j.Priority
+import org.libtorrent4j.SessionManager
+import org.libtorrent4j.TorrentFlags
+import org.libtorrent4j.TorrentHandle
+import org.libtorrent4j.alerts.AddTorrentAlert
+import org.libtorrent4j.alerts.Alert
+import org.libtorrent4j.alerts.AlertType
+import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Native BitTorrent engine for Android. Unlike browser WebTorrent, libtorrent
+ * can use ordinary TCP/UDP peers, DHT, PEX and UDP trackers.
+ *
+ * This first native path downloads the selected video file to app-private
+ * storage. Playback is offered after the file has completed and been verified.
+ */
+class NativeTorrentEngine(context: Context) {
+    private val appContext = context.applicationContext
+    private val manager = SessionManager()
+    private val executor = Executors.newSingleThreadExecutor()
+    private val workingDir = File(appContext.cacheDir, "native-torrents").apply { mkdirs() }
+    private val downloadsDir = File(appContext.filesDir, "downloads").apply { mkdirs() }
+    private val started = AtomicBoolean(false)
+
+    @Volatile private var handle: TorrentHandle? = null
+    @Volatile private var fileIndex = -1
+    @Volatile private var fileName = ""
+    @Volatile private var totalBytes = 0L
+    @Volatile private var downloadedBytes = 0L
+    @Volatile private var phase = "idle"
+    @Volatile private var error = ""
+    @Volatile private var storedName = ""
+    @Volatile private var closing = false
+
+    private val listener = object : AlertListener {
+        override fun types(): IntArray? = null
+
+        override fun alert(alert: Alert<*>) {
+            when (alert.type()) {
+                AlertType.ADD_TORRENT -> {
+                    val torrent = (alert as AddTorrentAlert).handle()
+                    handle = torrent
+                    runCatching { torrent.resume() }
+                    selectVideoFile(torrent)
+                }
+                AlertType.METADATA_RECEIVED -> {
+                    selectVideoFile(alert.handle())
+                }
+                AlertType.TORRENT_FINISHED -> {
+                    val torrent = alert.handle()
+                    executor.execute { finishDownload(torrent) }
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    init {
+        manager.addListener(listener)
+    }
+
+    fun startDownload(magnet: String, title: String?): Boolean {
+        if (!magnet.startsWith("magnet:?xt=urn:btih:", ignoreCase = true)) {
+            setError("A valid BitTorrent magnet link is required.")
+            return false
+        }
+        if (phase == "connecting" || phase == "metadata" || phase == "downloading") {
+            setError("A native torrent download is already active.")
+            return false
+        }
+        synchronized(this) {
+            phase = "starting"
+            error = ""
+            storedName = ""
+            fileName = title.orEmpty()
+            fileIndex = -1
+            totalBytes = 0L
+            downloadedBytes = 0L
+        }
+        executor.execute {
+            try {
+                if (closing) return@execute
+                if (started.compareAndSet(false, true)) manager.start()
+                phase = "connecting"
+                val safeHash = magnet.substringAfter("btih:", "").substringBefore('&').take(80)
+                    .replace(Regex("[^A-Za-z0-9]"), "")
+                val saveDir = File(workingDir, safeHash.ifBlank { "active" }).apply { mkdirs() }
+                manager.download(magnet, saveDir, TorrentFlags.SEQUENTIAL_DOWNLOAD)
+            } catch (t: Throwable) {
+                setError(t.message ?: "Native torrent engine could not start.")
+            }
+        }
+        return true
+    }
+
+    private fun selectVideoFile(torrent: TorrentHandle) {
+        runCatching {
+            val info = torrent.torrentFile() ?: return
+            val files = info.files()
+            val videoExtensions = setOf("mp4", "m4v", "webm", "ogv", "mov", "mkv")
+            val selected = (0 until files.numFiles())
+                .filter { !files.padFileAt(it) && files.fileName(it).substringAfterLast('.', "").lowercase() in videoExtensions }
+                .maxByOrNull { files.fileSize(it) }
+                ?: throw IllegalStateException("The torrent metadata contains no supported video file.")
+
+            val priorities = Priority.array(Priority.IGNORE, files.numFiles())
+            priorities[selected] = Priority.TOP_PRIORITY
+            torrent.prioritizeFiles(priorities)
+            torrent.resume()
+
+            handle = torrent
+            fileIndex = selected
+            fileName = files.fileName(selected)
+            totalBytes = files.fileSize(selected)
+            phase = "downloading"
+            error = ""
+        }.onFailure { setError(it.message ?: "Could not select the video file from torrent metadata.") }
+    }
+
+    fun statusJson(): String {
+        val current = handle
+        if (current != null && current.isValid() && fileIndex >= 0) {
+            runCatching {
+                val progress = current.fileProgress()
+                if (fileIndex < progress.size) downloadedBytes = progress[fileIndex].coerceAtLeast(0L)
+                if (phase == "downloading" && totalBytes > 0 && downloadedBytes >= totalBytes) {
+                    executor.execute { finishDownload(current) }
+                }
+                val status = current.status()
+                return JSONObject()
+                    .put("phase", phase)
+                    .put("progress", if (totalBytes > 0) (downloadedBytes * 100.0 / totalBytes).coerceIn(0.0, 100.0) else 0)
+                    .put("peers", status.numPeers())
+                    .put("downloadRate", status.downloadRate())
+                    .put("downloaded", downloadedBytes)
+                    .put("total", totalBytes)
+                    .put("fileName", fileName)
+                    .put("storedName", storedName)
+                    .put("error", error)
+                    .toString()
+            }
+        }
+        return JSONObject()
+            .put("phase", phase)
+            .put("progress", 0)
+            .put("peers", 0)
+            .put("downloadRate", 0)
+            .put("downloaded", downloadedBytes)
+            .put("total", totalBytes)
+            .put("fileName", fileName)
+            .put("storedName", storedName)
+            .put("error", error)
+            .toString()
+    }
+
+    private fun finishDownload(torrent: TorrentHandle) {
+        if (phase == "complete" || fileIndex < 0) return
+        try {
+            val info = torrent.torrentFile() ?: throw IllegalStateException("Torrent metadata is unavailable.")
+            val source = File(info.files().filePath(fileIndex, torrent.savePath())).canonicalFile
+            val allowedRoot = workingDir.canonicalFile
+            if (!source.path.startsWith(allowedRoot.path + File.separator)) {
+                throw SecurityException("Torrent file path is outside app storage.")
+            }
+            if (!source.isFile || (totalBytes > 0 && source.length() < totalBytes)) {
+                phase = "downloading"
+                return
+            }
+            val safeName = File(fileName).name
+                .replace(Regex("[^A-Za-z0-9._ -]"), "_")
+                .take(150)
+                .ifBlank { "video.bin" }
+            val destination = File(downloadsDir, safeName)
+            val uniqueDestination = if (destination.exists()) {
+                File(downloadsDir, "${System.currentTimeMillis()}_${safeName}")
+            } else destination
+            source.copyTo(uniqueDestination, overwrite = false)
+            storedName = uniqueDestination.name
+            downloadedBytes = totalBytes
+            phase = "complete"
+            error = ""
+        } catch (t: Throwable) {
+            setError(t.message ?: "Could not save the completed torrent file.")
+        }
+    }
+
+    private fun setError(message: String) {
+        error = message
+        phase = "error"
+    }
+
+    fun close() {
+        closing = true
+        executor.execute {
+            runCatching { if (started.get()) manager.stop() }
+            started.set(false)
+        }
+        executor.shutdown()
+    }
+}
