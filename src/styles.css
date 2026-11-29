@@ -1865,3 +1865,32 @@ body{
   }
   .netflix-sidebar .nav.active::after{background:rgba(229,9,20,.85)!important}
 }
+
+
+/* Remove the invisible rectangular nav container outline/background artifacts */
+.netflix-sidebar,
+.netflix-sidebar.open{
+  outline:none!important;
+  border-color:transparent!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.netflix-sidebar::before,.netflix-sidebar::after,
+.netflix-sidebar .nav::before,.netflix-sidebar .nav::after{
+  border:0!important;
+  outline:0!important;
+}
+@media(max-width:760px){
+  .netflix-sidebar,.netflix-sidebar.open{
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+  }
+  .netflix-sidebar .nav{
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+  }
+}
