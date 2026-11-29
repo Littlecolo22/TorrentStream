@@ -816,3 +816,38 @@ header{
   border-radius:0 3px 3px 0;background:#b7f477;
   box-shadow:0 0 12px rgba(183,244,119,.42)!important;
 }
+
+
+/* Definitive navigation reset: keep labels and icons, remove every tile/pill. */
+.sidebar button.nav,
+.sidebar button.nav:hover,
+.sidebar button.nav:active,
+.sidebar button.nav:focus,
+.sidebar button.nav:focus-visible,
+.sidebar button.nav.active,
+.sidebar button.nav.active:hover,
+.sidebar button.nav.active:focus,
+.sidebar button.nav.active:focus-visible {
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-color:transparent!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+.sidebar button.nav::before,
+.sidebar button.nav::after,
+.sidebar button.nav.active::before,
+.sidebar button.nav.active::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.sidebar button.nav.active { color:#c9f2a8!important; }
+.sidebar button.nav:focus-visible { outline:0!important; }
