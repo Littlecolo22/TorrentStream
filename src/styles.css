@@ -2547,3 +2547,22 @@ html{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){
   .featured-stage{animation:none!important;filter:none!important}
 }
+
+
+/* Detail-page Nuvio-style parallax: artwork and title copy drift upward
+   together while leaving normal page scrolling and flow intact. */
+@supports (animation-timeline:view()){
+  .detail-view .detail-hero-stage{
+    animation:detail-hero-parallax linear both!important;
+    animation-timeline:view()!important;
+    animation-range:exit 0% exit 100%!important;
+    will-change:transform;
+  }
+  @keyframes detail-hero-parallax{
+    from{transform:translate3d(0,0,0)}
+    to{transform:translate3d(0,-15vh,0)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .detail-view .detail-hero-stage{animation:none!important;transform:none!important}
+}
