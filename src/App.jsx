@@ -14,6 +14,7 @@ useEffect(()=>localStorage.setItem('ts-addons',JSON.stringify(addons)),[addons])
 useEffect(()=>localStorage.setItem('ts-preferences',JSON.stringify(preferences)),[preferences]);useEffect(()=>localStorage.setItem('ts-recent-searches',JSON.stringify(recentSearches)),[recentSearches]);
 function saveRecentSearch(value){const term=value.trim();if(!term)return;setRecentSearches(list=>[term,...list.filter(x=>x.toLowerCase()!==term.toLowerCase())].slice(0,12));setSearchFocused(false)}
 function updatePreference(key,value){setPreferences(current=>({...current,[key]:value}))}
+function applyStreamPreference(list){if(preferences.streamSelection!=='last')return list;try{const last=JSON.parse(localStorage.getItem('ts-last-stream')||'null');if(!last)return list;return [...list].sort((x,y)=>Number(y.url===last.url&&y.infoHash===last.infoHash)-Number(x.url===last.url&&x.infoHash===last.infoHash))}catch{return list}}
 useEffect(()=>localStorage.setItem('ts-episode-card-style',episodeCardStyle),[episodeCardStyle]);
 useEffect(()=>localStorage.setItem('ts-cinematic-backdrop',String(cinematicBackdrop)),[cinematicBackdrop]);
 useEffect(()=>{let cancelled=false;async function loadHome(){if(!addons.length){setHomeSections([]);setHomeLoading(false);return}setHomeLoading(true);const sections=await Promise.all(addons.flatMap(addon=>(Array.isArray(addon.catalogs)?addon.catalogs:[]).filter(catalog=>catalog&&typeof catalog.type==='string'&&typeof catalog.id==='string').map(async catalog=>{try{const page=await fetchCatalogPage(addon,catalog,0);return{addon,catalog:{...catalog,name:catalog.name||catalog.id||'Catalog'},items:page.items||[]}}catch(error){return{addon,catalog:{...catalog,name:catalog.name||catalog.id||'Catalog'},items:[],error:error?.message||'Catalog unavailable'}}})));if(!cancelled){setHomeSections(sections);setHomeLoading(false)}}loadHome();return()=>{cancelled=true}},[addons]);useEffect(()=>localStorage.setItem('ts-favorites',JSON.stringify(favorites)),[favorites]);useEffect(()=>localStorage.setItem('ts-history',JSON.stringify(history)),[history]);
@@ -51,7 +52,7 @@ function mediaKey(providerId,item){return providerId+'::'+(item.type||'video')+'
    if(result.status==='rejected'){diagnostics.push({provider:'Provider request',reason:result.reason?.message||'Request failed.'});continue}
    for(const raw of result.value.raw){const checked=inspectStream(raw);if(checked.stream)playable.push({...checked.stream,providerName:result.value.addon.name,title:checked.stream.title||result.value.addon.name});else diagnostics.push({provider:result.value.addon.name,source:raw?.title||raw?.name||raw?.infoHash||'Unnamed source',reason:checked.reason,externalUrl:raw?.externalUrl||null})}
   }
-  setStreams(playable);setStreamDiagnostics(diagnostics);
+  setStreams(applyStreamPreference(playable));setStreamDiagnostics(diagnostics);
   const failed=results.filter(result=>result.status==='rejected').length;
   setStreamStatus(playable.length?playable.length+' browser-playable source(s) found.'+(failed?' '+failed+' provider request(s) failed.':''):failed===candidates.length?'All compatible providers failed to respond. Check CORS and provider availability.':diagnostics.length?'No supported direct media URLs were returned. See source diagnostics below.':'Providers returned no stream entries for this title.');
  })();
