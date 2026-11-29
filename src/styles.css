@@ -1111,3 +1111,17 @@ body{
     backdrop-filter:none;-webkit-backdrop-filter:none;background-color:#171c26!important;
   }
 }
+
+
+/* Default home presentation: horizontally scrolling poster rows. */
+.layout-horizontal .home-row{display:flex;flex-flow:row nowrap;overflow-x:auto;overflow-y:hidden;gap:24px!important;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.layout-horizontal .home-row .media-card{flex:0 0 clamp(132px,15vw,178px);min-width:0;scroll-snap-align:start}
+@media(max-width:760px){.layout-horizontal .home-row{gap:19px!important}.layout-horizontal .home-row .media-card{flex-basis:clamp(118px,38vw,158px)}}
+
+/* Navigation labels stay clean: no focus rectangle, tile, pill or active box. */
+.sidebar button.nav,.sidebar button.nav:hover,.sidebar button.nav:active,.sidebar button.nav:focus,.sidebar button.nav:focus-visible,.sidebar button.nav.active,.sidebar button.nav.active:hover,.sidebar button.nav.active:focus,.sidebar button.nav.active:focus-visible{
+  -webkit-appearance:none!important;appearance:none!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;outline-offset:0!important;
+}
+.sidebar button.nav::before,.sidebar button.nav::after,.sidebar button.nav.active::before,.sidebar button.nav.active::after{content:none!important;display:none!important;box-shadow:none!important;border:0!important}
+.sidebar button.nav.active{color:#d7f3ba!important;text-shadow:0 0 14px rgba(205,239,178,.24)!important}
+.sidebar button.nav:focus-visible{outline:none!important}
