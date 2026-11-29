@@ -1628,3 +1628,81 @@ body{
   .detail-view .detail-poster{height:100dvh!important;min-height:100dvh!important}
   .detail-view .detail-copy{padding-top:48dvh!important}
 }
+
+
+/* Center cinematic artwork and display episodes as an artwork-led horizontal rail. */
+.detail-view .detail-poster img{
+  object-position:50% 30%!important;
+  transform:none!important;
+}
+.detail-view .detail-poster{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+}
+.detail-view .detail-poster img{object-position:center 30%!important}
+.detail-view .episode-card-grid{
+  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+  gap:14px!important;width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+  padding:5px 2px 18px!important;margin:0!important;
+  scroll-snap-type:x mandatory!important;overscroll-behavior-x:contain!important;
+  scrollbar-width:thin;scrollbar-color:rgba(220,235,255,.25) transparent;
+}
+.detail-view .episode-row{
+  position:relative!important;display:flex!important;flex:0 0 clamp(220px,28vw,300px)!important;
+  flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+  min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;
+  padding:0!important;gap:0!important;overflow:hidden!important;text-align:left!important;
+  border:1px solid rgba(235,245,255,.16)!important;border-radius:14px!important;
+  background:rgba(235,245,255,.055)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.1)!important;
+  scroll-snap-align:start!important;
+}
+.detail-view .episode-row:hover,.detail-view .episode-row.selected{
+  border-color:rgba(183,244,119,.62)!important;
+  background:rgba(183,244,119,.08)!important;
+}
+.detail-view .episode-art{
+  position:relative!important;display:block!important;width:100%!important;
+  height:clamp(120px,16vw,170px)!important;flex:0 0 auto!important;overflow:hidden!important;
+  background:linear-gradient(135deg,#1a202b,#090b10)!important;
+}
+.detail-view .episode-art>img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center!important;
+}
+.detail-view .episode-art:after{
+  content:"";position:absolute;inset:45% 0 0;pointer-events:none;
+  background:linear-gradient(0deg,rgba(5,7,11,.62),transparent);
+}
+.detail-view .episode-art-fallback{
+  position:absolute;inset:0;display:grid;place-items:center;color:rgba(235,245,255,.55);
+}
+.detail-view .episode-art-number{
+  position:absolute;z-index:2;left:10px;bottom:9px;
+  display:grid;place-items:center;min-width:28px;height:25px;padding:0 7px;
+  border:1px solid rgba(255,255,255,.2);border-radius:8px;
+  background:rgba(8,11,17,.62);color:#fff;font-size:11px;font-weight:700;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.detail-view .episode-copy{
+  display:block!important;flex:1 1 auto!important;min-width:0!important;padding:12px 13px 10px!important;
+}
+.detail-view .episode-copy b{
+  display:block!important;font-size:13px!important;line-height:1.35!important;
+  white-space:normal!important;overflow:visible!important;
+}
+.detail-view .episode-copy small{
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;
+  overflow:hidden!important;white-space:normal!important;text-overflow:clip!important;
+  margin-top:6px!important;font-size:10px!important;line-height:1.45!important;color:#aeb6c3!important;
+}
+.detail-view .episode-row>svg{
+  position:absolute!important;right:11px!important;top:11px!important;z-index:3;
+  padding:7px;border-radius:50%;box-sizing:content-box;
+  background:rgba(8,11,17,.62);border:1px solid rgba(255,255,255,.2);
+}
+@media(max-width:760px){
+  .detail-view .episode-card-grid{gap:12px!important;padding-bottom:15px!important}
+  .detail-view .episode-row{flex-basis:clamp(205px,72vw,260px)!important;border-radius:13px!important}
+  .detail-view .episode-art{height:clamp(116px,38vw,150px)!important}
+  .detail-view .episode-copy{padding:10px 11px!important}
+}
