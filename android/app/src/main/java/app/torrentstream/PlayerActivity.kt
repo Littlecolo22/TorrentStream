@@ -1,6 +1,7 @@
 package app.torrentstream
 
 import android.net.Uri
+import java.io.File
 import android.media.MediaCodecList
 import android.os.Build
 import android.os.Bundle
@@ -36,7 +37,7 @@ class PlayerActivity : AppCompatActivity() {
         root.addView(title, FrameLayout.LayoutParams(-1, -2).apply { gravity = android.view.Gravity.TOP })
         setContentView(root)
         val url = intent.getStringExtra(EXTRA_URL)
-        if (url.isNullOrBlank() || !url.startsWith("https://")) {
+        if (url.isNullOrBlank() || !isAllowedPlaybackUrl(url)) {
             title.text = "Invalid or unsupported media URL"
             return
         }
@@ -74,6 +75,15 @@ class PlayerActivity : AppCompatActivity() {
             exo.prepare()
             exo.playWhenReady = true
         }
+    }
+
+    private fun isAllowedPlaybackUrl(value: String): Boolean {
+        val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return false
+        if (uri.scheme == "https" && !uri.host.isNullOrBlank()) return true
+        if (uri.scheme != "file") return false
+        val root = File(filesDir, "downloads").canonicalFile
+        val file = File(uri.path ?: return false).canonicalFile
+        return file.isFile && file.parentFile == root
     }
 
     override fun onStop() {
