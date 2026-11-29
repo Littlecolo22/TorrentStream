@@ -1,17 +1,32 @@
 # TorrentStream Android app
 
-This folder contains a native Android wrapper for the hosted TorrentStream web app.
+This folder contains the native Android wrapper for the hosted TorrentStream web app.
 
 ## Features
+
 - Loads the hosted TorrentStream site in a WebView.
-- Exposes a restricted JavaScript bridge for HTTPS media URLs.
 - Opens direct HTTPS media URLs in AndroidX Media3 ExoPlayer.
-- Offers Android's installed-player chooser (for example VLC or MX Player).
+- Saves provider downloads in app-private storage.
+- Includes a native libtorrent4j engine for Android torrent downloads. It supports conventional TCP/UDP peers, UDP trackers, DHT and peer exchange, unlike browser-only WebTorrent.
+- Selects the largest supported video file in a torrent and prioritizes it while downloading.
+- Plays completed native torrent downloads from the app's Downloads page.
 
 ## Build
+
 Open the `android` folder in Android Studio, allow Gradle sync, then build the app APK.
 
 Requirements: JDK 17, Android SDK 35, and Android Gradle Plugin 8.7.3.
 
-## Playback limitations
-The native bridge currently accepts direct HTTPS media URLs only. HLS/DASH support depends on the stream format and ExoPlayer's available modules. Magnet links, browser blob URLs, and WebTorrent peer streams cannot be passed to another Android player by URL; they continue to use the website's browser player. Some providers may block playback outside their own app or require headers/cookies that are not forwarded by the basic bridge.
+The current libtorrent4j 2.1.0-39 Android binaries require Android API 28 or newer, so the app's minimum SDK is 28.
+
+## Torrent playback behavior
+
+The website browser player still uses WebTorrent and therefore depends on WebRTC-capable peers. In the Android app, magnet downloads are routed through native libtorrent4j, which can connect to ordinary BitTorrent TCP/UDP peers and use DHT/PEX.
+
+The native path currently downloads and verifies the selected video file before it appears in App Downloads. Tap the saved file to play it with ExoPlayer. Progressive play-before-download-completes is not implemented yet.
+
+The native torrent engine runs while the app is open. Background downloading after the app is closed is not enabled yet.
+
+## Privacy and storage
+
+Torrent files are saved in the app's private storage. Removing the app deletes those files. Torrent providers and content are third-party; use only sources and media you are authorized to access.
