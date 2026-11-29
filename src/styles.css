@@ -182,3 +182,23 @@ button,input{font-family:inherit}
   .main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
   .video-stage video{max-height:55dvh}
 }
+
+/* Compact season navigation and keep playback sources ahead of episode lists */
+.sources-panel{margin:18px 0 22px;padding:14px;border:1px solid #34363b;border-radius:12px;background:#191a1e;scroll-margin-top:76px}
+.sources-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.sources-panel-head h3{margin:0 0 3px!important}
+.sources-panel-head small{display:block;color:#a3a5ad;font-size:11px}
+.sources-panel-head .secondary{flex:none;min-height:36px;padding:7px 10px;font-size:11px}
+.episode-browser{margin-top:18px}
+.season-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 12px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.season-tab{display:flex;flex:none;flex-direction:column;align-items:flex-start;gap:3px;min-width:100px;padding:10px 12px;border:1px solid #3b3d44;border-radius:9px;background:#202126;color:#d7d8dd;font-size:12px;font-weight:700}
+.season-tab small{color:#9b9da6;font-size:10px;font-weight:500}
+.season-tab.active{border-color:#e85d36;background:#39231e;color:#fff}
+.season-tab.active small{color:#f2b09c}
+.season-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 8px}
+.season-heading h4{margin:0}
+.season-heading span{color:#9b9da6;font-size:11px}
+.season-group{margin-bottom:12px}
+.episode-row{min-height:60px}
+.episode-row.selected{border-color:#e85d36;background:#30221e}
+@media(max-width:760px){.sources-panel{padding:11px;margin:14px 0 18px}.sources-panel-head h3{font-size:14px!important}.sources-panel-head small{font-size:10px}.season-tab{min-width:88px;padding:9px 10px}.episode-row{min-height:56px}}
