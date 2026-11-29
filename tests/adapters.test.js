@@ -88,6 +88,27 @@ test('recognizes browser torrent streams and explains unsupported entries', () =
   assert.match(inspectStream({ title: 'Missing URL' }).reason, /No direct media URL/);
 });
 
+test('keeps WebTorrent-compatible trackers from Stremio source metadata', () => {
+  const hash = '0123456789abcdef0123456789abcdef01234567';
+  const result = inspectStream({
+    infoHash: hash,
+    sources: ['tracker:wss://tracker.custom.example/announce', 'tracker:udp://tracker.example:80/announce']
+  });
+  assert.equal(result.stream.kind, 'torrent');
+  assert.ok(result.stream.announce.includes('wss://tracker.custom.example/announce'));
+  assert.ok(result.stream.announce.includes('wss://tracker.openwebtorrent.com'));
+  assert.ok(result.stream.announce.includes('wss://tracker.webtorrent.dev'));
+  assert.ok(!result.stream.announce.some(url => url.startsWith('udp:')));
+});
+
+test('extracts WebSocket trackers embedded in magnet links', () => {
+  const hash = '0123456789abcdef0123456789abcdef01234567';
+  const magnet = 'magnet:?xt=urn:btih:' + hash + '&tr=' + encodeURIComponent('wss://tracker.custom.example/announce');
+  const result = inspectStream({ url: magnet });
+  assert.equal(result.stream.kind, 'torrent');
+  assert.ok(result.stream.announce.includes('wss://tracker.custom.example/announce'));
+});
+
 test('preserves provider MIME type and format on normalized stream', () => {
   const stream = normalizeStream({ url: 'https://cdn.example/stream.mpd', mimeType: 'application/dash+xml' });
   assert.equal(stream.format, 'DASH');
