@@ -36,19 +36,28 @@ export default function VideoPlayer({stream,onClose}){
       let reason='Native torrent engine could not start.';try{reason=JSON.parse(bridge.nativeTorrentStatus()).error||reason}catch{}fail(reason);
      }else{
       setStatus('Native torrent engine · Finding TCP/UDP peers…');
+      let nativePlayerOpened=false;
       const refreshNative=()=>{
-       if(disposed)return;
+       if(disposed||nativePlayerOpened)return;
        try{
         const native=JSON.parse(bridge.nativeTorrentStatus()||'{}');
         const progress=Math.max(0,Math.min(100,Number(native.progress)||0));
         setTorrentStats({native:true,peers:native.peers||0,downloaded:native.downloaded||0,uploaded:0,downloadSpeed:native.downloadRate||0,uploadSpeed:0,length:native.total||0,progress,done:native.phase==='complete'});
-        if(native.phase==='complete'){
+        if(native.phase==='error'){fail(native.error||'Native torrent download failed.')}
+        else if(native.phase==='downloading'&&bridge.playNativeTorrent){
+         const opened=bridge.playNativeTorrent(native.fileName||stream.title||'Now playing');
+         if(opened){
+          nativePlayerOpened=true;
+          if(poll){clearInterval(poll);poll=null}
+          setStatus('Opening progressive native torrent playback…');
+          onClose();
+         }else setStatus('Torrent metadata ready · Preparing video file…');
+        }else if(native.phase==='complete'){
          if(poll){clearInterval(poll);poll=null}
          setStatus('Video downloaded and verified · Opening native player…');
          bridge.playSavedDownload(native.storedName,native.fileName||stream.title||'Now playing');
          onClose();
-        }else if(native.phase==='error'){fail(native.error||'Native torrent download failed.')}
-        else setStatus('Native torrent · '+(native.peers||0)+' peer(s) · '+(native.phase==='metadata'?'Loading torrent metadata':'Downloading video before playback'));
+        }else setStatus('Native torrent · '+(native.peers||0)+' peer(s) · '+(native.phase==='metadata'?'Loading torrent metadata':'Connecting to peers'));
        }catch(err){fail(err?.message||'Could not read native torrent status.')}
       };
       poll=setInterval(refreshNative,1000);refreshNative();
