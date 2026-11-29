@@ -120,7 +120,8 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun playNativeTorrent(title: String?): Boolean {
-            val file = nativeTorrentEngine.playbackFile() ?: return false
+            val engine = NativeTorrentEngine.activeInstance ?: return false
+            val file = engine.playbackFile() ?: return false
             runOnUiThread {
                 startActivity(Intent(this@MainActivity, PlayerActivity::class.java).apply {
                     putExtra(PlayerActivity.EXTRA_URL, Uri.fromFile(file).toString())
