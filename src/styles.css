@@ -2653,3 +2653,10 @@ html{scroll-behavior:auto}
 .search-result-group .home-catalog-head{margin-bottom:12px}
 .search-result-group .search-movie-grid{margin-bottom:10px}
 @media(max-width:560px){.search-filters select{flex:1 1 calc(33.333% - 8px);max-width:none;padding:9px 7px;font-size:12px}.search-toolbar{gap:9px}}
+
+
+/* Minimal arrow control for opening a full provider catalog. */
+.home-catalog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.catalog-more-arrow{width:38px;height:38px;flex:0 0 38px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.catalog-more-arrow:hover{background:rgba(255,255,255,.1);transform:translateX(2px)}
+.catalog-more-arrow:focus-visible{outline:2px solid currentColor;outline-offset:3px}
