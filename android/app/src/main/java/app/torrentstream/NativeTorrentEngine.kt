@@ -225,6 +225,8 @@ class NativeTorrentEngine(context: Context) {
         val pct = if (task.totalBytes > 0) task.downloadedBytes * 100.0 / task.totalBytes else 0.0
         return JSONObject()
             .put("hash", task.hash)
+            .put("magnet", task.magnet)
+            .put("title", task.requestedTitle)
             .put("phase", task.phase)
             .put("progress", pct.coerceIn(0.0, 100.0))
             .put("peers", status?.numPeers() ?: 0)
