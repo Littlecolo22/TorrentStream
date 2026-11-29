@@ -2566,3 +2566,42 @@ html{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){
   .detail-view .detail-hero-stage{animation:none!important;transform:none!important}
 }
+
+
+/* Featured Nuvio scroll choreography: copy moves first; artwork follows
+   later. Keep the artwork sharp and preserve ordinary page scrolling. */
+.featured-stage,
+.featured-stage .featured-hero-slide{
+  filter:none!important;
+  -webkit-filter:none!important;
+}
+@supports (animation-timeline:view()){
+  .featured-stage{
+    animation:none!important;
+    filter:none!important;
+  }
+  .featured-stage .nuvio-hero-copy{
+    animation:featured-copy-scroll linear both!important;
+    animation-timeline:view()!important;
+    animation-range:exit 0% exit 58%!important;
+    will-change:transform;
+  }
+  @keyframes featured-copy-scroll{
+    from{transform:translate3d(0,0,0)}
+    to{transform:translate3d(0,-20vh,0)}
+  }
+  .featured-stage .featured-hero-slide{
+    animation:featured-art-scroll linear both!important;
+    animation-timeline:view()!important;
+    animation-range:exit 42% exit 100%!important;
+    will-change:background-position;
+  }
+  @keyframes featured-art-scroll{
+    from{background-position:center 35%}
+    to{background-position:center 78%}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .featured-stage .nuvio-hero-copy,
+  .featured-stage .featured-hero-slide{animation:none!important}
+}
