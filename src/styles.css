@@ -1894,3 +1894,26 @@ body{
     background:transparent!important;
   }
 }
+
+
+/* Final correction: keep the glass dock visible, but make its rectangular edge invisible */
+.netflix-sidebar,
+.netflix-sidebar.open{
+  outline:2px solid transparent!important;
+  outline-offset:0!important;
+  border:1px solid transparent!important;
+  background-color:rgba(10,12,17,.30)!important;
+  background-image:linear-gradient(135deg,rgba(255,255,255,.065),rgba(255,255,255,.012))!important;
+  box-shadow:0 12px 38px rgba(0,0,0,.22)!important;
+  -webkit-backdrop-filter:blur(38px) saturate(185%)!important;
+  backdrop-filter:blur(38px) saturate(185%)!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+}
+@media(max-width:760px){
+  .netflix-sidebar,.netflix-sidebar.open{
+    border-color:transparent!important;
+    border-radius:26px!important;
+    clip-path:inset(0 round 26px)!important;
+  }
+}
