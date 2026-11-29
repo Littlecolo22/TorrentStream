@@ -27,15 +27,20 @@ class TorrentDownloadService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+                    .remove(KEY_MAGNET).remove(KEY_TITLE).apply()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
             }
             ACTION_START, null -> {
                 startForeground(NOTIFICATION_ID, buildNotification("Connecting to torrent…", 0, false))
-                val magnet = intent?.getStringExtra(EXTRA_MAGNET)
+                val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                val magnet = intent?.getStringExtra(EXTRA_MAGNET) ?: preferences.getString(KEY_MAGNET, null)
+                val title = intent?.getStringExtra(EXTRA_TITLE) ?: preferences.getString(KEY_TITLE, null)
                 if (!magnet.isNullOrBlank()) {
-                    val accepted = engine?.startDownload(magnet, intent.getStringExtra(EXTRA_TITLE)) == true
+                    preferences.edit().putString(KEY_MAGNET, magnet).putString(KEY_TITLE, title).apply()
+                    val accepted = engine?.startDownload(magnet, title) == true
                     if (!accepted) updateNotification()
                 }
                 handler.removeCallbacks(updater)
@@ -117,6 +122,9 @@ class TorrentDownloadService : Service() {
         const val ACTION_STOP = "app.torrentstream.action.STOP_TORRENT"
         const val EXTRA_MAGNET = "torrent_magnet"
         const val EXTRA_TITLE = "torrent_title"
+        private const val PREFERENCES = "active_torrent"
+        private const val KEY_MAGNET = "magnet"
+        private const val KEY_TITLE = "title"
         private const val CHANNEL_ID = "torrent_downloads"
         private const val NOTIFICATION_ID = 4107
     }
