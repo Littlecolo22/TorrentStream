@@ -27,23 +27,27 @@ class TorrentDownloadService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_PAUSE -> {
-                engine?.pauseDownload()
+                engine?.pauseDownload(intent?.getStringExtra(EXTRA_HASH) ?: "")
                 updateNotification()
                 return START_STICKY
             }
             ACTION_RESUME -> {
-                engine?.resumeDownload()
+                engine?.resumeDownload(intent?.getStringExtra(EXTRA_HASH) ?: "")
                 updateNotification()
                 handler.removeCallbacks(updater)
                 handler.post(updater)
                 return START_STICKY
             }
             ACTION_STOP -> {
-                getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
-                    .remove(KEY_MAGNET).remove(KEY_TITLE).apply()
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
-                return START_NOT_STICKY
+                engine?.stopDownload(intent?.getStringExtra(EXTRA_HASH) ?: "")
+                updateNotification()
+                val remaining = runCatching { org.json.JSONArray(engine?.statusListJson() ?: "[]").length() }.getOrDefault(0)
+                if (remaining == 0) {
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+                return START_STICKY
             }
             ACTION_START, null -> {
                 startForeground(NOTIFICATION_ID, buildNotification("Connecting to torrent…", 0, false, true))
@@ -65,22 +69,30 @@ class TorrentDownloadService : Service() {
     private val updater = object : Runnable {
         override fun run() {
             updateNotification()
-            val status = runCatching { JSONObject(engine?.statusJson() ?: "{}") }.getOrNull()
-            val phase = status?.optString("phase") ?: "idle"
-            if (phase != "complete" && phase != "error" && phase != "idle") {
-                handler.postDelayed(this, 1500)
-            }
+            val active = runCatching { org.json.JSONArray(engine?.statusListJson() ?: "[]") }.getOrNull()
+            val stillRunning = active?.let { array ->
+                (0 until array.length()).any { index ->
+                    val phase = array.optJSONObject(index)?.optString("phase") ?: "idle"
+                    phase !in setOf("complete", "error", "stopped", "idle")
+                }
+            } ?: false
+            if (stillRunning) handler.postDelayed(this, 1500)
         }
     }
 
     private fun updateNotification() {
+        val all = runCatching { org.json.JSONArray(engine?.statusListJson() ?: "[]") }.getOrNull() ?: org.json.JSONArray()
         val status = runCatching { JSONObject(engine?.statusJson() ?: "{}") }.getOrNull() ?: JSONObject()
+        val activeCount = (0 until all.length()).count { index ->
+            val value = all.optJSONObject(index)?.optString("phase") ?: "idle"
+            value !in setOf("complete", "error", "stopped", "idle")
+        }
         val phase = status.optString("phase", "connecting")
         val name = status.optString("fileName").ifBlank { "Torrent download" }
         val percent = status.optDouble("progress", 0.0).toInt().coerceIn(0, 100)
         val peers = status.optInt("peers")
         val rate = (status.optLong("downloadRate") / 1024).coerceAtLeast(0)
-        val message = when (phase) {
+        val message = if (activeCount > 1) "$activeCount active torrent downloads" else when (phase) {
             "complete" -> "$name · Download complete"
             "error" -> status.optString("error").ifBlank { "Torrent download failed" }
             "metadata" -> "$name · Finding video file"
@@ -152,9 +164,7 @@ class TorrentDownloadService : Service() {
         const val ACTION_RESUME = "app.torrentstream.action.RESUME_TORRENT"
         const val EXTRA_MAGNET = "torrent_magnet"
         const val EXTRA_TITLE = "torrent_title"
-        private const val PREFERENCES = "active_torrent"
-        private const val KEY_MAGNET = "magnet"
-        private const val KEY_TITLE = "title"
+        const val EXTRA_HASH = "torrent_hash"
         private const val CHANNEL_ID = "torrent_downloads"
         private const val NOTIFICATION_ID = 4107
     }
