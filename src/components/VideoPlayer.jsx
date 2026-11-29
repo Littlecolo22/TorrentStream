@@ -12,9 +12,9 @@ export default function VideoPlayer({stream,onClose}){
  const video=useRef(null);const engine=useRef(null);
  const[error,setError]=useState('');const[status,setStatus]=useState('Preparing video…');const[retry,setRetry]=useState(0);
  const start=useCallback(()=>{
-  const el=video.current;if(!el||!stream?.url)return;
-  let hls=null,dash=null,disposed=false;
-  const clean=()=>{if(hls){hls.destroy();hls=null}if(dash){dash.reset();dash=null}el.pause();el.removeAttribute('src');el.load()};
+  const el=video.current;if(!el||(!stream?.url&&stream?.kind!=='torrent'))return;
+  let hls=null,dash=null,torrentClient=null,disposed=false;
+  const clean=()=>{if(hls){hls.destroy();hls=null}if(dash){dash.reset();dash=null}if(torrentClient){const client=torrentClient;torrentClient=null;try{client.destroy()}catch{}}el.pause();el.removeAttribute('src');el.load()};
   engine.current={clean};setError('');setStatus('Connecting to video source…');
   const onLoadStart=()=>setStatus('Connecting to video source…');
   const onWaiting=()=>setStatus('Buffering video…');
@@ -25,6 +25,25 @@ export default function VideoPlayer({stream,onClose}){
   el.addEventListener('loadstart',onLoadStart);el.addEventListener('waiting',onWaiting);el.addEventListener('stalled',onStalled);el.addEventListener('canplay',onCanPlay);el.addEventListener('playing',onPlaying);el.addEventListener('error',onError);
   const fail=(message)=>{if(!disposed){setError(message);setStatus('Playback failed')}};
   try{
+   if(stream.kind==='torrent'){
+    setStatus('Starting browser torrent engine…');
+    import('webtorrent').then(({default:WebTorrent})=>{
+     if(disposed)return;
+     if(!WebTorrent.WEBRTC_SUPPORT){fail('This browser does not support WebRTC torrent peers. Try an updated Chrome, Firefox, or Safari browser.');return}
+     const client=new WebTorrent();torrentClient=client;
+     client.on('error',err=>fail('Torrent engine error: '+(err?.message||'unknown error')));
+     client.add(stream.infoHash,{announce:stream.announce||[]},torrent=>{
+      if(disposed)return;
+      torrent.on('error',err=>fail('Torrent transfer failed: '+(err?.message||'unknown error')));
+      const videoFile=(file)=>/\\.(mp4|m4v|webm|ogv|mov|mkv)$/i.test(file.name||'');
+      const file=Number.isInteger(stream.fileIdx)&&torrent.files[stream.fileIdx]&&videoFile(torrent.files[stream.fileIdx])?torrent.files[stream.fileIdx]:torrent.files.filter(videoFile).sort((a,b)=>b.length-a.length)[0];
+      if(!file){fail('Torrent metadata loaded, but no supported video file was found.');return}
+      setStatus('Found '+file.name+'. Connecting to WebRTC peers…');
+      try{file.streamTo(el);setStatus('Torrent stream ready. Press Play to begin.')}catch(err){fail('Could not attach torrent video: '+(err?.message||'unknown error'))}
+     });
+    }).catch(err=>fail('Could not load the torrent playback engine: '+(err?.message||'check the app build and network connection.')));
+    return;
+   }
    const url=stream.url;const path=new URL(url).pathname.toLowerCase();const mime=String(stream.mimeType||'').toLowerCase();
    const isHls=path.endsWith('.m3u8')||mime.includes('mpegurl')||mime.includes('m3u');
    const isDash=path.endsWith('.mpd')||mime.includes('dash');
