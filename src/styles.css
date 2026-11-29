@@ -2308,3 +2308,47 @@ html{scroll-behavior:auto}
 .featured-hero-carousel .nuvio-hero-shade{background:transparent!important;box-shadow:none!important}
 .featured-hero-carousel>.nuvio-hero:before,
 .featured-hero-carousel>.nuvio-hero:after{box-shadow:none!important;filter:none!important}
+
+/* Mobile title artwork and detail layout */
+@media(max-width:650px){
+  .detail-view{width:100%;min-width:0}
+  .detail-view>.back-button{min-height:44px;margin:0 0 12px;padding:0 2px;font-size:13px}
+  .detail-panel.preference-detail{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    width:100%;
+    padding:0;
+    overflow:hidden;
+    border:0;
+    border-radius:14px;
+    background:transparent;
+  }
+  .detail-panel.preference-detail>.detail-poster{
+    width:100%;
+    max-width:none;
+    height:auto;
+    flex:none;
+    margin:0;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;
+    background:#101114;
+  }
+  .detail-panel.preference-detail>.detail-poster.has-backdrop{aspect-ratio:16/9;max-height:42dvh}
+  .detail-panel.preference-detail>.detail-poster.has-poster{aspect-ratio:2/3;max-height:58dvh}
+  .detail-panel.preference-detail>.detail-poster img{display:block;width:100%;height:100%;object-fit:cover}
+  .detail-panel.preference-detail>.detail-poster.has-poster img{object-fit:contain}
+  .detail-panel.preference-detail>.detail-copy{min-width:0;padding:18px 2px 4px}
+  .detail-panel.preference-detail .detail-copy h2{font-size:clamp(23px,7vw,30px);line-height:1.12;margin:7px 0 10px}
+  .detail-panel.preference-detail .detail-copy>p{font-size:14px;line-height:1.65;margin:0 0 12px}
+  .detail-panel.preference-detail .detail-copy>small{font-size:11px;line-height:1.5}
+  .detail-panel.preference-detail .detail-actions{margin-top:14px}
+  .detail-panel.preference-detail .detail-actions .secondary{min-height:44px;padding:10px 14px}
+  .detail-panel.preference-detail .episode-browser{margin-top:22px}
+  .detail-panel.preference-detail .preference-sources{margin-top:20px}
+}
+@media(max-width:380px){
+  .detail-panel.preference-detail>.detail-poster.has-backdrop{max-height:36dvh}
+  .detail-panel.preference-detail>.detail-poster.has-poster{max-height:52dvh}
+}
