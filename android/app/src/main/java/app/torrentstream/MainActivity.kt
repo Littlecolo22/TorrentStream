@@ -3,6 +3,12 @@ package app.torrentstream
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
+import android.util.Base64
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.util.concurrent.ConcurrentHashMap
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -13,6 +19,8 @@ import androidx.appcompat.app.AppCompatActivity
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private val appUrl = "https://torrentstream-92n.pages.dev"
+    private val activeDownloads = ConcurrentHashMap<String, FileOutputStream>()
+    private val downloadFilesDir by lazy { File(filesDir, "downloads").apply { mkdirs() } }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +49,56 @@ class MainActivity : AppCompatActivity() {
     }
 
     inner class PlayerBridge {
+        @JavascriptInterface
+        fun beginDownload(downloadId: String, fileName: String): Boolean {
+            return runCatching {
+                val safeId = downloadId.replace(Regex("[^A-Za-z0-9_-]"), "")
+                val safeName = File(fileName).name.replace(Regex("[^A-Za-z0-9._ -]"), "_").take(180).ifBlank { "video.bin" }
+                val target = File(downloadFilesDir, "${safeId}_$safeName")
+                activeDownloads.remove(downloadId)?.close()
+                activeDownloads[downloadId] = FileOutputStream(target, false)
+                true
+            }.getOrDefault(false)
+        }
+
+        @JavascriptInterface
+        fun appendDownloadChunk(downloadId: String, base64Chunk: String): Boolean {
+            return runCatching {
+                val output = activeDownloads[downloadId] ?: return false
+                output.write(Base64.decode(base64Chunk, Base64.DEFAULT))
+                output.flush()
+                true
+            }.getOrDefault(false)
+        }
+
+        @JavascriptInterface
+        fun finishDownload(downloadId: String): Boolean {
+            val output = activeDownloads.remove(downloadId) ?: return false
+            return runCatching { output.flush(); output.close(); true }.getOrDefault(false)
+        }
+
+        @JavascriptInterface
+        fun cancelDownload(downloadId: String) {
+            runCatching { activeDownloads.remove(downloadId)?.close() }
+            val safeId = downloadId.replace(Regex("[^A-Za-z0-9_-]"), "")
+            downloadFilesDir.listFiles()?.filter { it.name.startsWith(safeId + "_") }?.forEach { it.delete() }
+        }
+
+        @JavascriptInterface
+        fun listDownloads(): String {
+            val array = JSONArray()
+            downloadFilesDir.listFiles()?.filter { it.isFile }?.sortedByDescending { it.lastModified() }?.forEach { file ->
+                array.put(JSONObject().put("name", file.name.substringAfter('_')).put("storedName", file.name).put("size", file.length()).put("modified", file.lastModified()))
+            }
+            return array.toString()
+        }
+
+        @JavascriptInterface
+        fun deleteDownload(storedName: String): Boolean {
+            val file = File(downloadFilesDir, File(storedName).name)
+            return file.parentFile == downloadFilesDir && file.isFile && file.delete()
+        }
+
         @JavascriptInterface
         fun playWithExoPlayer(url: String, title: String?) {
             runOnUiThread {
@@ -81,6 +139,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        activeDownloads.values.forEach { runCatching { it.close() } }; activeDownloads.clear()
         if (::webView.isInitialized) webView.destroy()
         super.onDestroy()
     }
