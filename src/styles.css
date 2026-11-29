@@ -1270,3 +1270,64 @@ body{
   }
 }
 @media(prefers-reduced-transparency:reduce){.sidebar{background:rgba(25,28,34,.96)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+
+/* FULL-SCREEN TITLE DETAIL — artwork first, then synopsis, then season/episode or sources. */
+.content:has(.detail-view){max-width:none!important;width:100%!important;padding:0!important}
+.detail-view{
+  width:100%;min-height:calc(100dvh - 72px);padding:clamp(16px,3vw,38px)!important;
+  display:flex;flex-direction:column;align-items:stretch;gap:0;
+}
+.detail-view .back-button{align-self:flex-start;flex:0 0 auto}
+.detail-view .detail-panel{
+  width:100%!important;max-width:none!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:0!important;padding:0!important;margin:0!important;border-radius:22px!important;
+  overflow:hidden!important;
+}
+.detail-view .detail-poster{
+  display:block!important;position:relative;flex:0 0 auto;width:100%!important;
+  height:clamp(270px,46dvh,560px)!important;max-height:none!important;min-height:0!important;
+  aspect-ratio:auto!important;margin:0!important;border:0!important;border-bottom:1px solid rgba(240,247,255,.2)!important;
+  border-radius:0!important;overflow:hidden!important;
+}
+.detail-view .detail-poster img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center 35%;
+}
+.detail-view .detail-copy{
+  width:100%;padding:clamp(20px,3vw,38px)!important;display:flex;flex-direction:column;
+}
+.detail-view .detail-copy h2{font-size:clamp(28px,4vw,48px)!important}
+.detail-view .detail-copy>p{max-width:1100px!important;font-size:clamp(13px,1.2vw,16px)!important;line-height:1.75!important}
+.detail-view .detail-copy .episode-browser{order:2;width:100%;margin-top:22px!important}
+.detail-view .detail-copy .sources-panel{order:3;width:100%;margin:22px 0 0!important}
+.detail-view .detail-copy .detail-actions{order:1}
+.detail-view .detail-copy .episode-browser .season-group{margin-top:12px}
+.detail-view .detail-copy .episode-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.detail-view .detail-copy .episode-row{min-width:0;min-height:66px;margin:0}
+.detail-view .detail-copy .sources-panel-head{display:flex;align-items:center;justify-content:space-between}
+@media(max-width:760px){
+  .content:has(.detail-view){padding:0!important}
+  .detail-view{
+    min-height:calc(100dvh - 60px - env(safe-area-inset-top));
+    padding:max(8px,env(safe-area-inset-top)) 10px calc(82px + env(safe-area-inset-bottom))!important;
+  }
+  .detail-view .back-button{margin:0 0 10px!important}
+  .detail-view .detail-panel{border-radius:16px!important}
+  .detail-view .detail-poster{height:clamp(250px,43dvh,420px)!important}
+  .detail-view .detail-poster img{object-position:center 30%}
+  .detail-view .detail-copy{padding:17px 15px 20px!important}
+  .detail-view .detail-copy h2{font-size:clamp(25px,7vw,34px)!important;margin:7px 0 10px!important}
+  .detail-view .detail-copy>p{font-size:12px!important;line-height:1.65!important;display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+  .detail-view .detail-copy>small{font-size:10px}
+  .detail-view .detail-copy .episode-browser{margin-top:18px!important;padding-top:15px}
+  .detail-view .detail-copy .episode-card-grid{grid-template-columns:1fr;gap:8px}
+  .detail-view .detail-copy .episode-row{min-height:60px;padding:11px}
+  .detail-view .detail-copy .sources-panel{margin-top:18px!important}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+  .detail-view .detail-poster{height:62dvh!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  .detail-view .detail-panel{background:#171c26!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
