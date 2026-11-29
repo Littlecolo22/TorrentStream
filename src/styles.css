@@ -2712,3 +2712,22 @@ html{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){
   .catalog-page.is-leaving{animation:none!important}
 }
+
+
+/* Catalog browse view: keep four movie/show posters across every row. */
+.catalog-page .catalog-results{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:clamp(7px,1.5vw,16px)!important;
+  width:100%!important;
+  align-items:start!important;
+}
+.catalog-page .catalog-results>.media-card{
+  width:100%!important;
+  min-width:0!important;
+}
+.catalog-page .catalog-results .cover{
+  width:100%!important;
+  aspect-ratio:2/3!important;
+  height:auto!important;
+}
