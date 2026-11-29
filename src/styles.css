@@ -1235,3 +1235,38 @@ body{
 @media(prefers-reduced-transparency:reduce){
   .detail-view .detail-panel,.detail-view .sources-panel,.detail-view .back-button{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,30,40,.97)!important}
 }
+
+
+/* Neutral all-glass navigation rail: remove colored tint and keep labels unboxed. */
+.sidebar{
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(210,220,235,.035) 48%,rgba(255,255,255,.055))!important;
+  background-color:rgba(225,235,248,.045)!important;
+  border-right:1px solid rgba(255,255,255,.17)!important;
+  box-shadow:12px 0 48px rgba(0,0,0,.22),inset -1px 0 0 rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.13)!important;
+  backdrop-filter:blur(30px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(125%)!important;
+}
+.sidebar:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.10),transparent 28%,transparent 72%,rgba(255,255,255,.035));
+}
+.sidebar>*{position:relative;z-index:1}
+.sidebar button.nav,.sidebar button.nav:hover,.sidebar button.nav:active,.sidebar button.nav:focus,.sidebar button.nav:focus-visible,.sidebar button.nav.active,.sidebar button.nav.active:hover,.sidebar button.nav.active:focus,.sidebar button.nav.active:focus-visible{
+  color:rgba(245,248,252,.84)!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;
+  text-shadow:none!important;
+}
+.sidebar button.nav:hover{color:#fff!important;background:rgba(255,255,255,.055)!important}
+.sidebar button.nav.active{color:#fff!important;font-weight:700;text-shadow:0 0 12px rgba(255,255,255,.15)!important}
+.sidebar button.nav::before,.sidebar button.nav::after,.sidebar button.nav.active::before,.sidebar button.nav.active::after{content:none!important;display:none!important}
+@media(max-width:760px){
+  .sidebar{
+    background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(210,220,235,.045) 48%,rgba(255,255,255,.065))!important;
+    background-color:rgba(220,230,245,.07)!important;
+    border-right:1px solid rgba(255,255,255,.2)!important;
+    box-shadow:18px 0 65px rgba(0,0,0,.38),inset -1px 0 0 rgba(255,255,255,.09)!important;
+    backdrop-filter:blur(34px) saturate(125%)!important;-webkit-backdrop-filter:blur(34px) saturate(125%)!important;
+  }
+}
+@media(prefers-reduced-transparency:reduce){.sidebar{background:rgba(25,28,34,.96)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
