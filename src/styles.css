@@ -1721,3 +1721,75 @@ body{
  .continue-watching-section{padding:0 16px;margin-bottom:22px}
  .continue-watching-row{margin:0 -16px!important;padding:10px 16px 18px!important}
 }
+
+
+/* NETFLIX-INSPIRED NAVIGATION: clean dark rail on desktop, icon dock on mobile. */
+.netflix-sidebar{
+  background:#08090c!important;
+  border-right:1px solid rgba(255,255,255,.08)!important;
+  box-shadow:8px 0 34px rgba(0,0,0,.2)!important;
+}
+.netflix-sidebar .brand{padding-bottom:38px!important}
+.netflix-sidebar .brandmark{background:#e50914!important;color:#fff!important;border-radius:5px!important}
+.netflix-sidebar .accent{color:#e50914!important}
+.netflix-sidebar .side-label{color:#777!important;letter-spacing:1.5px!important}
+.netflix-sidebar .nav{
+  position:relative!important;min-height:48px!important;height:48px!important;
+  display:flex!important;flex-direction:row!important;justify-content:flex-start!important;
+  align-items:center!important;gap:14px!important;padding:0 15px!important;
+  margin:2px 0!important;border:0!important;border-radius:4px!important;
+  color:#b8b8b8!important;background:transparent!important;
+  font-size:14px!important;font-weight:500!important;
+  box-shadow:none!important;text-shadow:none!important;
+  transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.netflix-sidebar .nav svg{width:19px!important;height:19px!important;color:inherit!important}
+.netflix-sidebar .nav:hover{color:#fff!important;background:rgba(255,255,255,.07)!important}
+.netflix-sidebar .nav.active{
+  color:#fff!important;background:rgba(255,255,255,.09)!important;
+  font-weight:700!important;box-shadow:inset 3px 0 #e50914!important;
+}
+.netflix-sidebar .nav::before,.netflix-sidebar .nav::after{display:none!important;content:none!important}
+.netflix-sidebar .sidebar-bottom{color:#777!important}
+.netflix-sidebar .status-dot{background:#e50914!important}
+@media(max-width:760px){
+  .netflix-sidebar,.netflix-sidebar.open{
+    position:fixed!important;inset:auto 0 0 0!important;z-index:100!important;
+    width:100%!important;height:calc(62px + env(safe-area-inset-bottom))!important;
+    min-height:62px!important;padding:5px 5px calc(5px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;transform:none!important;
+    display:flex!important;flex-direction:row!important;align-items:center!important;
+    justify-content:space-around!important;gap:0!important;
+    background:rgba(8,9,12,.96)!important;
+    border:0!important;border-top:1px solid rgba(255,255,255,.13)!important;
+    box-shadow:0 -8px 28px rgba(0,0,0,.35)!important;
+    -webkit-backdrop-filter:blur(22px) saturate(140%)!important;
+    backdrop-filter:blur(22px) saturate(140%)!important;
+  }
+  .netflix-sidebar .brand,.netflix-sidebar .side-label,.netflix-sidebar .sidebar-bottom,
+  .netflix-sidebar .close{display:none!important}
+  .netflix-sidebar .nav{
+    flex:1 1 0!important;min-width:0!important;width:auto!important;height:100%!important;
+    min-height:0!important;margin:0!important;padding:5px 1px!important;
+    border-radius:0!important;display:flex!important;flex-direction:column!important;
+    justify-content:center!important;align-items:center!important;gap:4px!important;
+    color:#a8a8a8!important;font-size:10px!important;font-weight:500!important;
+    line-height:1.1!important;text-align:center!important;white-space:nowrap!important;
+    background:transparent!important;box-shadow:none!important;
+  }
+  .netflix-sidebar .nav svg{width:20px!important;height:20px!important;stroke-width:1.9!important}
+  .netflix-sidebar .nav.active{
+    color:#fff!important;background:transparent!important;
+    box-shadow:none!important;font-weight:700!important;
+  }
+  .netflix-sidebar .nav.active svg{color:#fff!important;stroke-width:2.4!important}
+  .netflix-sidebar .nav.active::after{
+    content:""!important;display:block!important;position:absolute!important;
+    top:0!important;left:calc(50% - 10px)!important;width:20px!important;height:2px!important;
+    border-radius:0 0 2px 2px!important;background:#e50914!important;box-shadow:none!important;
+  }
+  .netflix-sidebar .nav:hover,.netflix-sidebar .nav:active{background:transparent!important;transform:none!important}
+  .main{margin-left:0!important;padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}
+  .menu-floating{display:none!important}
+  .detail-view{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+}
