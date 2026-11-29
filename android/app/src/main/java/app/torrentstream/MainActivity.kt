@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
             return runCatching {
                 val safeId = downloadId.replace(Regex("[^A-Za-z0-9_-]"), "")
                 val safeName = File(fileName).name.replace(Regex("[^A-Za-z0-9._ -]"), "_").take(180).ifBlank { "video.bin" }
-                val target = File(downloadFilesDir, "${safeId}_$safeName")
+                val target = File(downloadFilesDir, "${safeId}__$safeName")
                 activeDownloads.remove(downloadId)?.close()
                 activeDownloads[downloadId] = FileOutputStream(target, false)
                 true
@@ -81,14 +81,14 @@ class MainActivity : AppCompatActivity() {
         fun cancelDownload(downloadId: String) {
             runCatching { activeDownloads.remove(downloadId)?.close() }
             val safeId = downloadId.replace(Regex("[^A-Za-z0-9_-]"), "")
-            downloadFilesDir.listFiles()?.filter { it.name.startsWith(safeId + "_") }?.forEach { it.delete() }
+            downloadFilesDir.listFiles()?.filter { it.name.startsWith(safeId + "__") }?.forEach { it.delete() }
         }
 
         @JavascriptInterface
         fun listDownloads(): String {
             val array = JSONArray()
             downloadFilesDir.listFiles()?.filter { it.isFile }?.sortedByDescending { it.lastModified() }?.forEach { file ->
-                array.put(JSONObject().put("name", file.name.substringAfter('_')).put("storedName", file.name).put("size", file.length()).put("modified", file.lastModified()))
+                array.put(JSONObject().put("name", file.name.substringAfter("__")).put("storedName", file.name).put("size", file.length()).put("modified", file.lastModified()))
             }
             return array.toString()
         }
