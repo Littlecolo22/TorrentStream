@@ -891,3 +891,11 @@ header{
 .poster-radius-4 .cover{border-radius:4px!important}
 .poster-radius-8 .cover{border-radius:8px!important}
 .poster-radius-14 .cover{border-radius:14px!important}
+
+/* The workspace header has been removed; retain a compact mobile nav trigger. */
+.menu-floating{display:none}
+@media(max-width:760px){
+  .menu-floating{display:grid;place-items:center;position:fixed;top:12px;right:14px;left:auto;width:38px;height:38px;z-index:20;background:#202126;border:1px solid #3b3d43;border-radius:8px;color:#f1f1f2;box-shadow:0 3px 14px #0005}
+  .content{padding-top:22px}
+  .welcome{padding-right:44px}
+}
