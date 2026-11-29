@@ -26,6 +26,18 @@ class TorrentDownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_PAUSE -> {
+                engine?.pauseDownload()
+                updateNotification()
+                return START_STICKY
+            }
+            ACTION_RESUME -> {
+                engine?.resumeDownload()
+                updateNotification()
+                handler.removeCallbacks(updater)
+                handler.post(updater)
+                return START_STICKY
+            }
             ACTION_STOP -> {
                 getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
                     .remove(KEY_MAGNET).remove(KEY_TITLE).apply()
@@ -73,6 +85,7 @@ class TorrentDownloadService : Service() {
             "error" -> status.optString("error").ifBlank { "Torrent download failed" }
             "metadata" -> "$name · Finding video file"
             "downloading" -> "$percent% · $peers peers · ${rate} KB/s"
+            "paused" -> "$percent% · Paused"
             else -> "Connecting · $peers peers"
         }
         val determinate = phase == "downloading" || phase == "complete"
@@ -135,6 +148,8 @@ class TorrentDownloadService : Service() {
     companion object {
         const val ACTION_START = "app.torrentstream.action.START_TORRENT"
         const val ACTION_STOP = "app.torrentstream.action.STOP_TORRENT"
+        const val ACTION_PAUSE = "app.torrentstream.action.PAUSE_TORRENT"
+        const val ACTION_RESUME = "app.torrentstream.action.RESUME_TORRENT"
         const val EXTRA_MAGNET = "torrent_magnet"
         const val EXTRA_TITLE = "torrent_title"
         private const val PREFERENCES = "active_torrent"
