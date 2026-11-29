@@ -5,7 +5,7 @@ async function json(url){const r=await fetch(url,{headers:{Accept:'application/j
 export async function fetchMeta(addon,type,id){const data=await json(endpoint(addon,'meta',type,id));return data.meta||null}
 export async function fetchStreams(addon,type,id){const data=await json(endpoint(addon,'stream',type,id));return Array.isArray(data.streams)?data.streams:[]}
 const DEFAULT_WEBRTC_TRACKERS=['wss://tracker.openwebtorrent.com','wss://tracker.btorrent.xyz','wss://tracker.webtorrent.io'];
-function inspectTorrent(stream){
+export function inspectTorrent(stream){
   const hash=String(stream.infoHash||'').trim().toLowerCase();
   if(!/^[a-f0-9]{40}$/.test(hash))return{stream:null,reason:'Torrent info-hash is missing or invalid.'};
   const fileIdx=stream.fileIdx===undefined||stream.fileIdx===null?null:Number(stream.fileIdx);
@@ -18,8 +18,12 @@ export function inspectStream(stream){
   if(!stream||typeof stream!=='object')return{stream:null,reason:'Provider returned an empty or invalid stream entry.'};
   const rawUrl=typeof stream.url==='string'?stream.url.trim():'';
   if(!rawUrl){
-    if(stream.infoHash)return{stream:null,reason:'Torrent reference detected. Browser torrent playback is not enabled in this build.'};
-    if(stream.magnet||stream.fileIdx!==undefined)return{stream:null,reason:'Torrent reference is incomplete; a valid info-hash is required.'};
+    let hash=stream.infoHash;
+    if(!hash&&typeof stream.magnet==='string'){
+      try{const magnet=new URL(stream.magnet);const xt=magnet.searchParams.get('xt')||'';hash=xt.match(/urn:btih:([a-f0-9]{40})/i)?.[1]||null}catch{}
+    }
+    if(hash)return inspectTorrent({...stream,infoHash:hash});
+    if(stream.magnet||stream.fileIdx!==undefined)return{stream:null,reason:'Torrent reference is incomplete; a valid 40-character BitTorrent info-hash is required.'};
     if(stream.externalUrl)return{stream:null,reason:'Provider returned an external page, not a direct media URL.'};
     return{stream:null,reason:'No direct media URL was included.'};
   }
