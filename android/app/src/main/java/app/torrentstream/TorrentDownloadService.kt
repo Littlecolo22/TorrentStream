@@ -43,6 +43,8 @@ class TorrentDownloadService : Service() {
                 updateNotification()
                 val remaining = runCatching { org.json.JSONArray(engine?.statusListJson() ?: "[]").length() }.getOrDefault(0)
                 if (remaining == 0) {
+                    getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+                        .remove(KEY_MAGNET).remove(KEY_TITLE).apply()
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
                     return START_NOT_STICKY
