@@ -562,3 +562,99 @@ header{
   .nav:active::before{animation:none}
   .nav:active{transform:none}
 }
+
+
+/* Nuvio-inspired translucent, lively surfaces */
+:root{
+  --glass-edge:rgba(255,255,255,.15);
+  --glass-fill:rgba(255,255,255,.065);
+  --glass-highlight:rgba(255,255,255,.12);
+  --glow-lime:rgba(183,244,119,.16);
+  --glow-blue:rgba(105,166,214,.13);
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 8%,var(--glow-lime),transparent 34rem),
+    radial-gradient(ellipse at 92% 26%,var(--glow-blue),transparent 38rem),
+    radial-gradient(ellipse at 50% 100%,rgba(126,105,190,.09),transparent 42rem),
+    #080a0f;
+  background-attachment:fixed;
+}
+.sidebar{
+  background:linear-gradient(155deg,rgba(38,43,51,.72),rgba(15,18,25,.72));
+  border-color:var(--glass-edge);
+  box-shadow:0 18px 60px rgba(0,0,0,.28),inset 0 1px var(--glass-highlight);
+  backdrop-filter:blur(38px) saturate(185%);
+  -webkit-backdrop-filter:blur(38px) saturate(185%);
+}
+header{
+  background:rgba(13,16,23,.48);
+  border-bottom-color:rgba(255,255,255,.1);
+  box-shadow:0 8px 30px rgba(0,0,0,.12);
+  backdrop-filter:blur(32px) saturate(190%);
+  -webkit-backdrop-filter:blur(32px) saturate(190%);
+}
+.panel,.detail-panel,.sources-panel,.saved-item,.provider,.empty,.player-dialog{
+  background:linear-gradient(145deg,rgba(40,45,55,.66),rgba(20,23,31,.64));
+  border:1px solid var(--glass-edge);
+  box-shadow:0 18px 50px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.11);
+  backdrop-filter:blur(26px) saturate(165%);
+  -webkit-backdrop-filter:blur(26px) saturate(165%);
+}
+.nuvio-hero{
+  border:1px solid rgba(255,255,255,.2);
+  background-image:
+    linear-gradient(90deg,rgba(6,8,13,.9),rgba(6,8,13,.54) 48%,rgba(6,8,13,.08)),
+    linear-gradient(0deg,rgba(6,8,13,.72),transparent 72%),
+    var(--hero-art);
+  box-shadow:0 26px 75px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.2);
+}
+.nuvio-hero::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.075) 48%,transparent 68%);
+  transform:translateX(-110%);
+  animation:hero-glass-sheen 12s ease-in-out infinite;
+}
+@keyframes hero-glass-sheen{
+  0%,68%,100%{transform:translateX(-110%)}
+  82%{transform:translateX(110%)}
+}
+.home-row .cover,.cover,.detail-poster{
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 12px 34px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.1);
+}
+.media-card .cover{transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s}
+.media-card:hover .cover,.media-button:focus-visible .cover{
+  transform:translateY(-5px) scale(1.015);
+  border-color:rgba(206,255,173,.42);
+  box-shadow:0 18px 38px rgba(0,0,0,.42),0 0 24px rgba(183,244,119,.09);
+}
+.nav.active{
+  background:linear-gradient(130deg,rgba(183,244,119,.22),rgba(183,244,119,.07) 72%,rgba(255,255,255,.07));
+  border:1px solid rgba(207,255,177,.17);
+  box-shadow:0 5px 22px rgba(183,244,119,.08),inset 0 1px rgba(255,255,255,.16);
+}
+.searchbox,.install-form input,.secondary,.season-tab,.episode-row{
+  background:rgba(255,255,255,.055);
+  border-color:rgba(255,255,255,.14);
+  backdrop-filter:blur(18px) saturate(155%);
+  -webkit-backdrop-filter:blur(18px) saturate(155%);
+}
+.primary,.hero-button{
+  box-shadow:0 7px 24px rgba(183,244,119,.17),inset 0 1px rgba(255,255,255,.62);
+}
+@media(max-width:760px){
+  .sidebar,.sidebar.open{
+    background:linear-gradient(135deg,rgba(46,52,63,.78),rgba(19,23,31,.72));
+    border:1px solid rgba(255,255,255,.2);
+    box-shadow:0 16px 48px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.2);
+    backdrop-filter:blur(40px) saturate(200%);
+    -webkit-backdrop-filter:blur(40px) saturate(200%);
+  }
+  .nav.active{background:linear-gradient(145deg,rgba(183,244,119,.23),rgba(183,244,119,.08));}
+  .nuvio-hero::after{animation-duration:15s}
+}
+@media(prefers-reduced-motion:reduce){
+  .nuvio-hero::after{animation:none}
+  .media-card .cover{transition:none}
+}
