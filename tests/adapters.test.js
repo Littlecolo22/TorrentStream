@@ -6,10 +6,10 @@ import { fetchMeta, fetchStreams, normalizeStream, inspectStream, supportsResour
 test('normalizes a manifest and keeps only supported resources', () => {
   const addon = normalizeManifest({
     id: 'org.example.media', name: 'Example Media',
-    resources: ['catalog', 'unknown', { name: 'meta' }, { name: 'stream' }],
+    resources: ['catalog', 'unknown', { name: 'meta' }, { name: 'stream' }, { name: 'subtitles' }],
     types: ['movie'], catalogs: [{ type: 'movie', id: 'popular', name: 'Popular' }]
   }, 'https://media.example/manifest.json');
-  assert.deepEqual(addon.resources, ['catalog', { name: 'meta' }, { name: 'stream' }]);
+  assert.deepEqual(addon.resources, ['catalog', { name: 'meta' }, { name: 'stream' }, { name: 'subtitles' }]);
   assert.equal(addon.baseUrl, 'https://media.example/');
   assert.equal(addon.catalogs[0].id, 'popular');
 });
