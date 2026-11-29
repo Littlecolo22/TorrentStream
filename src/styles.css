@@ -2352,3 +2352,60 @@ html{scroll-behavior:auto}
   .detail-panel.preference-detail>.detail-poster.has-backdrop{max-height:36dvh}
   .detail-panel.preference-detail>.detail-poster.has-poster{max-height:52dvh}
 }
+
+
+/* Immersive featured area with a scroll-triggered 3D exit */
+.featured-stage{
+  position:relative;
+  width:100%;
+  margin:clamp(10px,2vw,22px) 0 clamp(28px,4vw,48px);
+  transform-origin:50% 0%;
+  transform-style:preserve-3d;
+  perspective:1200px;
+  contain:layout paint;
+}
+.featured-stage .featured-hero-carousel{
+  height:clamp(470px,72svh,720px)!important;
+  min-height:clamp(470px,72svh,720px)!important;
+  margin:0!important;
+  border-radius:24px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  box-shadow:0 28px 75px rgba(0,0,0,.32);
+}
+.featured-stage .featured-hero-slide{
+  height:100%!important;
+  min-height:100%!important;
+  border-radius:0!important;
+  background-position:center 35%!important;
+}
+.featured-stage .featured-hero-slide:first-child{border-radius:24px 0 0 24px!important}
+.featured-stage .featured-hero-slide:last-child{border-radius:0 24px 24px 0!important}
+.featured-stage .featured-hero-dots{margin:14px 0 0!important}
+@supports (animation-timeline:view()){
+  .featured-stage{
+    animation:featured-stage-exit linear both;
+    animation-timeline:view();
+    animation-range:exit 0% exit 100%;
+  }
+  @keyframes featured-stage-exit{
+    0%{opacity:1;transform:perspective(1200px) rotateX(0deg) scale(1) translateY(0);filter:blur(0)}
+    100%{opacity:.08;transform:perspective(1200px) rotateX(-16deg) scale(.84) translateY(-100px);filter:blur(7px)}
+  }
+}
+@media(max-width:760px){
+  .featured-stage{margin:4px -16px 30px;width:calc(100% + 32px);padding:0 12px;box-sizing:border-box}
+  .featured-stage .featured-hero-carousel{
+    height:68svh!important;
+    min-height:430px!important;
+    max-height:650px!important;
+    border-radius:18px!important;
+  }
+  .featured-stage .featured-hero-slide{padding:24px!important;background-position:60% center!important}
+  .featured-stage .featured-hero-slide:first-child{border-radius:18px 0 0 18px!important}
+  .featured-stage .featured-hero-slide:last-child{border-radius:0 18px 18px 0!important}
+  .featured-stage .nuvio-hero-copy h2{font-size:clamp(30px,8vw,42px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .featured-stage{animation:none!important;transform:none!important}
+}
