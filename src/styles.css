@@ -378,3 +378,7 @@ header{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Full catalog browsing and incremental pagination */
+.catalog-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:18px;margin:12px 0 22px}.catalog-results .cover{height:210px}.load-more-wrap{display:flex;justify-content:center;padding:12px 0 28px}.browse-catalog{margin-top:30px;padding-top:18px;border-top:1px solid #303137}@media(max-width:650px){.catalog-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.catalog-results .cover{height:clamp(175px,58vw,245px)}}
