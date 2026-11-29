@@ -90,7 +90,7 @@ class NativeTorrentEngine(context: Context) {
             if (existing.phase == "paused") resumeDownload(hash)
             return true
         }
-        if (tasks.size >= MAX_ACTIVE_TORRENTS) return false
+        if (tasks.values.count { it.phase !in setOf("complete", "error", "stopped") } >= MAX_ACTIVE_TORRENTS) return false
         val safeHash = hash.replace(Regex("[^A-Za-z0-9]"), "").take(80)
         val task = TorrentTask(
             hash = hash,
