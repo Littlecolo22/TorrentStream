@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * torrent handles, storage directories, progress, and pause/stop state.
  */
 class NativeTorrentEngine(context: Context) {
-    companion object { @Volatile var activeInstance: NativeTorrentEngine? = null }
+    companion object { @Volatile var activeInstance: NativeTorrentEngine? = null; private const val MAX_ACTIVE_TORRENTS = 5 }
 
     private data class TorrentTask(
         val hash: String,
@@ -281,5 +281,4 @@ class NativeTorrentEngine(context: Context) {
         executor.shutdown()
     }
 
-    companion object { private const val MAX_ACTIVE_TORRENTS = 5 }
 }
