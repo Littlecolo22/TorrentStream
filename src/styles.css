@@ -1393,3 +1393,51 @@ body{
     outline:0!important;
   }
 }
+
+
+/* EDGE-TO-EDGE DETAIL PAGE: remove the enclosing card entirely. */
+.content:has(.detail-view){padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
+.detail-view{
+  position:relative!important;width:100%!important;min-height:100dvh!important;
+  padding:0 0 36px!important;margin:0!important;border:0!important;border-radius:0!important;
+  background:linear-gradient(180deg,#080b12 0%,#101722 48%,#080a10 100%)!important;
+  overflow:visible!important;
+}
+.detail-view .back-button{
+  position:absolute!important;top:max(16px,env(safe-area-inset-top))!important;left:18px!important;
+  z-index:20!important;margin:0!important;
+}
+.detail-view .detail-panel,
+.detail-view .detail-panel.preference-detail{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100%!important;max-width:none!important;min-height:0!important;
+  margin:0!important;padding:0!important;gap:0!important;
+  border:0!important;border-radius:0!important;outline:0!important;
+  background:transparent!important;background-image:none!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  overflow:visible!important;
+}
+.detail-view .detail-panel:before,.detail-view .detail-panel:after{content:none!important;display:none!important}
+.detail-view .detail-poster{
+  width:100%!important;height:clamp(300px,56dvh,680px)!important;max-height:none!important;
+  min-height:0!important;aspect-ratio:auto!important;margin:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  overflow:hidden!important;background:#080b12!important;
+}
+.detail-view .detail-poster img{
+  width:100%!important;height:100%!important;display:block!important;object-fit:cover!important;
+  object-position:center 32%!important;
+}
+.detail-view .detail-copy{
+  width:100%!important;max-width:1200px!important;margin:0 auto!important;
+  padding:clamp(22px,4vw,48px) clamp(16px,4vw,56px)!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.detail-view .detail-copy .episode-browser,
+.detail-view .detail-copy .sources-panel{width:100%!important}
+@media(max-width:760px){
+  .detail-view{min-height:100dvh!important;padding:0 0 calc(78px + env(safe-area-inset-bottom))!important}
+  .detail-view .back-button{top:max(14px,env(safe-area-inset-top))!important;left:12px!important}
+  .detail-view .detail-poster{height:clamp(280px,52dvh,520px)!important}
+  .detail-view .detail-copy{padding:20px 16px 26px!important}
+}
