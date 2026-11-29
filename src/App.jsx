@@ -72,9 +72,6 @@ async function downloadStream(stream){
  let client=null,started=false;
  const update=(patch)=>setDownloadJobs(list=>list.map(x=>x.id===id?{...x,...patch}:x));
  try{
-  const{default:WebTorrent}=await import('webtorrent/dist/webtorrent.min.js');
-  if(!WebTorrent.WEBRTC_SUPPORT)throw new Error('This Android WebView does not support WebRTC torrent peers.');
-  client=new WebTorrent();
   const magnet='magnet:?xt=urn:btih:'+encodeURIComponent(stream.infoHash)+(stream.announce||[]).map(tr=>'&tr='+encodeURIComponent(tr)).join('');
   if(bridge.startNativeTorrentDownload&&bridge.nativeTorrentStatus){
    if(!bridge.startNativeTorrentDownload(magnet,stream.title||job.title)){let nativeError='Native torrent engine could not start.';try{nativeError=JSON.parse(bridge.nativeTorrentStatus()).error||nativeError}catch{}throw new Error(nativeError)}
@@ -97,6 +94,8 @@ async function downloadStream(stream){
    });
    return;
   }
+  const{default:WebTorrent}=await import('webtorrent/dist/webtorrent.min.js');
+  if(!WebTorrent.WEBRTC_SUPPORT)throw new Error('This Android WebView does not support WebRTC torrent peers. The native torrent engine is unavailable in this app build.');
   client=new WebTorrent();
   const torrent=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Timed out waiting for torrent metadata and peers.')),120000);client.add(magnet,t=>{clearTimeout(timer);resolve(t)});client.on('error',e=>{clearTimeout(timer);reject(e)})});
   const isVideo=f=>/\.(mp4|m4v|webm|ogv|mov|mkv)$/i.test(f.name||'');
