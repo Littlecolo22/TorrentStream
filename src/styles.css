@@ -2409,3 +2409,39 @@ html{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){
   .featured-stage{animation:none!important;transform:none!important}
 }
+
+
+/* Movie and series detail hero: reuse the featured 3D scroll-away motion. */
+.detail-panel.preference-detail{display:block}
+.detail-hero-stage{
+  display:grid;
+  grid-template-columns:minmax(160px,240px) minmax(0,1fr);
+  align-items:start;
+  gap:28px;
+  transform-origin:50% 0%;
+  transform-style:preserve-3d;
+  perspective:1200px;
+}
+@supports (animation-timeline:view()){
+  .detail-hero-stage{
+    animation:detail-hero-exit linear both;
+    animation-timeline:view();
+    animation-range:exit 0% exit 100%;
+  }
+  @keyframes detail-hero-exit{
+    0%{opacity:1;transform:perspective(1200px) rotateX(0deg) scale(1) translateY(0);filter:blur(0)}
+    100%{opacity:.08;transform:perspective(1200px) rotateX(-16deg) scale(.84) translateY(-100px);filter:blur(7px)}
+  }
+}
+.detail-hero-stage>.detail-copy{min-width:0}
+.detail-panel.preference-detail>.detail-copy{margin-top:24px}
+@media(max-width:650px){
+  .detail-panel.preference-detail{display:block}
+  .detail-hero-stage{display:flex;flex-direction:column;gap:0;width:100%}
+  .detail-hero-stage>.detail-poster{width:100%;max-width:none;height:auto;flex:none;margin:0}
+  .detail-hero-stage>.detail-copy{width:100%;padding:18px 2px 4px}
+  .detail-panel.preference-detail>.detail-copy{margin-top:12px;padding:0 2px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .detail-hero-stage{animation:none!important;transform:none!important}
+}
