@@ -989,3 +989,14 @@ body{background:radial-gradient(ellipse at 72% -12%,rgba(90,105,72,.17),transpar
  .player-dialog video{max-height:65dvh}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* More breathing room between movie posters and catalog cards. */
+.home-row{column-gap:26px!important;row-gap:26px!important;padding-left:5px;padding-right:5px}
+.catalog-results{column-gap:24px!important;row-gap:30px!important}
+.grid{column-gap:24px!important;row-gap:30px!important}
+@media(max-width:760px){
+  .home-row{column-gap:20px!important;row-gap:22px!important}
+  .catalog-results{column-gap:18px!important;row-gap:26px!important}
+  .grid{column-gap:18px!important;row-gap:26px!important}
+}
