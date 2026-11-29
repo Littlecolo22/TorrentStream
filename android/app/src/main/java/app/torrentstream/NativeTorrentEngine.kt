@@ -32,6 +32,7 @@ class NativeTorrentEngine(context: Context) {
     private val started = AtomicBoolean(false)
 
     @Volatile private var handle: TorrentHandle? = null
+    @Volatile private var activeMagnet = ""
     @Volatile private var fileIndex = -1
     @Volatile private var fileName = ""
     @Volatile private var totalBytes = 0L
@@ -74,11 +75,14 @@ class NativeTorrentEngine(context: Context) {
             setError("A valid BitTorrent magnet link is required.")
             return false
         }
+        val magnetKey = magnet.substringAfter("btih:", "").substringBefore('&').lowercase()
+        if (activeMagnet == magnetKey && phase != "idle" && phase != "error") return true
         if (phase == "starting" || phase == "connecting" || phase == "metadata" || phase == "downloading") {
-            setError("A native torrent download is already active.")
+            setError("A different native torrent download is already active.")
             return false
         }
         synchronized(this) {
+            activeMagnet = magnetKey
             phase = "starting"
             error = ""
             storedName = ""
