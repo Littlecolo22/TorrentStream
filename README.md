@@ -41,3 +41,17 @@ The repository includes `wrangler.toml` and a GitHub Actions build workflow. Con
 Providers must expose a Stremio-compatible JSON manifest and allow cross-origin browser requests (CORS). Catalog, metadata, and stream resources are requested directly from the configured provider. TorrentStream does not proxy, host, index, or verify third-party content. It does not include a BitTorrent engine. Playback depends on the provider returning a direct, browser-compatible media URL and on the user having rights to access that content.
 
 Use trusted providers and lawful media sources only. Never put provider secrets or private API keys in frontend code.
+
+## External provider configuration
+
+The Add-ons page includes a shortcut to the external [Torrentio configuration page](https://torrentio.strem.fun/configure). This shortcut only opens the third-party website; it does not import its configuration, install its add-on, or make its streams available automatically.
+
+For a compatible provider that you are authorized to use:
+
+1. Open its configuration page and choose the settings you need.
+2. Copy the provider's generated HTTPS manifest URL, if one is provided.
+3. Paste that URL into **Add-ons → Connect an add-on** in TorrentStream.
+4. Use **Test connection** to check whether the manifest can be reached and validated.
+5. Open one of the provider's catalogs to browse its available titles.
+
+A successful manifest test does not guarantee that catalogs, stream links, or playback will work. Providers must allow browser CORS requests, and returned media URLs must be directly playable by the browser. TorrentStream does not include a torrent downloader or BitTorrent streaming engine. Use only content you are legally authorized to access.
