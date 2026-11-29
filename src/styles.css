@@ -6,3 +6,18 @@
 
 /* Automatically grouped provider catalogs on the home screen */
 .home-catalogs{display:flex;flex-direction:column;gap:28px}.home-catalog{min-width:0}.home-catalog-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}.home-catalog-head h3{font:600 16px 'Space Grotesk';margin:0 0 4px}.home-catalog-head p{font-size:10px;color:#898b93;margin:0}.text-action{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#b4f36b;font-size:11px;white-space:nowrap;cursor:pointer}.home-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(135px,165px);gap:14px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:#454a40 transparent}.home-row .cover{height:210px}.catalog-empty,.catalog-error{font-size:11px;color:#92949c;padding:10px 0}.catalog-error{color:#ffaaa0}@media(max-width:650px){.home-catalog-head{align-items:flex-start}.home-row{grid-auto-columns:minmax(125px,42vw)}.home-row .cover{height:205px}}
+
+/* TV series season and episode browser */
+.episode-browser{margin-top:24px;padding-top:2px;border-top:1px solid #303137}
+.episode-browser>h3{margin-bottom:8px!important}
+.season-group{margin:14px 0}
+.season-group h4{font-size:12px;color:#b4f36b;margin:0 0 7px}
+.episode-row{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:10px 11px;margin:4px 0;background:#202126;border:1px solid #34363d;border-radius:7px;color:#eee;cursor:pointer}
+.episode-row:hover,.episode-row.selected{border-color:#b4f36b;background:#262b22}
+.episode-number{width:25px;height:25px;display:grid;place-items:center;background:#303137;border-radius:5px;font-size:11px;flex-shrink:0}
+.episode-copy{min-width:0;flex:1}
+.episode-copy b,.episode-copy small{display:block}
+.episode-copy b{font-size:11px}
+.episode-copy small{font-size:10px;color:#898b93;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selected-episode{font-size:11px;color:#b4f36b;margin:12px 0}
+.diagnostic-row .text-action{margin-top:6px}
