@@ -158,6 +158,7 @@ class NativeTorrentEngine(context: Context) {
         if (pieceLength <= 0L) return false
         val absolutePosition = files.fileOffset(fileIndex) + filePosition
         val pieceIndex = (absolutePosition / pieceLength).toInt()
+        runCatching { current.setPieceDeadline(pieceIndex, 1000) }
         while (!shouldStop()) {
             if (!current.isValid()) return false
             if (current.havePiece(pieceIndex)) return true
