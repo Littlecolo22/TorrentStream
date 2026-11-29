@@ -28,11 +28,13 @@ class TorrentDownloadService : Service() {
         when (intent?.action) {
             ACTION_PAUSE -> {
                 engine?.pauseDownload(intent?.getStringExtra(EXTRA_HASH).orEmpty().ifBlank { JSONObject(engine?.statusJson() ?: "{}").optString("hash") })
+                persistActiveQueue()
                 updateNotification()
                 return START_STICKY
             }
             ACTION_RESUME -> {
                 engine?.resumeDownload(intent?.getStringExtra(EXTRA_HASH).orEmpty().ifBlank { JSONObject(engine?.statusJson() ?: "{}").optString("hash") })
+                persistActiveQueue()
                 updateNotification()
                 handler.removeCallbacks(updater)
                 handler.post(updater)
@@ -43,7 +45,13 @@ class TorrentDownloadService : Service() {
                 engine?.stopDownload(hash)
                 persistActiveQueue()
                 updateNotification()
-                val remaining = runCatching { org.json.JSONArray(engine?.statusListJson() ?: "[]").length() }.getOrDefault(0)
+                val remaining = runCatching {
+                    val list = org.json.JSONArray(engine?.statusListJson() ?: "[]")
+                    (0 until list.length()).count { index ->
+                        val phase = list.optJSONObject(index)?.optString("phase") ?: "idle"
+                        phase !in setOf("complete", "error", "stopped", "idle")
+                    }
+                }.getOrDefault(0)
                 if (remaining == 0) {
                     getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
                         .remove(KEY_MAGNET).remove(KEY_TITLE).apply()
@@ -55,11 +63,12 @@ class TorrentDownloadService : Service() {
             }
             ACTION_START, null -> {
                 startForeground(NOTIFICATION_ID, buildNotification("Connecting to torrent…", 0, false, true))
-                if (intent?.getStringExtra(EXTRA_MAGNET).isNullOrBlank()) {
+                val requestedMagnet = intent?.getStringExtra(EXTRA_MAGNET)
+                if (requestedMagnet.isNullOrBlank()) {
                     restoreActiveQueue()
                 } else {
-                    val magnet = intent.getStringExtra(EXTRA_MAGNET)!!
-                    val title = intent.getStringExtra(EXTRA_TITLE)
+                    val magnet = requestedMagnet
+                    val title = intent?.getStringExtra(EXTRA_TITLE)
                     val accepted = engine?.startDownload(magnet, title) == true
                     if (accepted) persistActiveQueue() else updateNotification()
                 }
