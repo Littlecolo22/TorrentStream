@@ -28,7 +28,12 @@ export function inspectStream(stream){
     return{stream:null,reason:'No direct media URL was included.'};
   }
   let url;try{url=new URL(rawUrl)}catch{return{stream:null,reason:'Provider returned a malformed media URL.'}}
-  if(!['https:','http:'].includes(url.protocol))return{stream:null,reason:url.protocol==='magnet:'?'Torrent magnet link; only validated info-hash torrent entries are supported.':'Unsupported URL scheme: '+url.protocol};
+  if(url.protocol==='magnet:'){
+    const xt=url.searchParams.get('xt')||'';
+    const hash=xt.match(/urn:btih:([a-f0-9]{40})/i)?.[1];
+    return hash?inspectTorrent({...stream,infoHash:hash}):{stream:null,reason:'Magnet link does not contain a supported 40-character info-hash.'};
+  }
+  if(!['https:','http:'].includes(url.protocol))return{stream:null,reason:'Unsupported URL scheme: '+url.protocol};
   const mimeType=stream.mimeType||stream.mime_type||stream.behaviorHints?.mimeType||'';
   const path=url.pathname.toLowerCase();
   const format=/\.m3u8$/.test(path)?'HLS':/\.mpd$/.test(path)||/dash/i.test(mimeType)?'DASH':/\.(mp4|m4v)$/.test(path)?'MP4':/\.webm$/.test(path)?'WebM':mimeType||'Direct URL';
