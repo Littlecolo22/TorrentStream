@@ -73,7 +73,6 @@ async function downloadStream(stream){
   torrent.files.forEach(f=>f.deselect());file.select();
   update({title:file.name||job.title,status:'Downloading from peers…',progress:Math.round((torrent.progress||0)*100)});
   torrent.on('download',()=>update({progress:Math.min(99,Math.round((torrent.progress||0)*100)),status:'Downloading from peers…'}));
-  await new Promise((resolve,reject)=>{torrent.on('error',reject);file.getBlob((err,blob)=>err?reject(err):resolve(blob))});
   const blob=await new Promise((resolve,reject)=>file.getBlob((err,value)=>err?reject(err):resolve(value)));
   if(!blob)throw new Error('Torrent file could not be assembled.');
   if(!bridge.beginDownload(id,file.name||'video.bin'))throw new Error('Could not create a file in TorrentStream app storage.');started=true;
