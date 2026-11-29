@@ -2,6 +2,14 @@
 
 A responsive media catalog and personal playback interface with a modular, user-configured Stremio-compatible addon manifest adapter.
 
+## Download the Android APK
+
+[**Download the latest Android APK**](https://github.com/Littlecolo22/TorrentStream/releases/tag/android-latest)
+
+Open the link above on your Android phone, expand **Assets**, and tap **app-debug.apk**. If no APK is listed yet, open [GitHub Actions](https://github.com/Littlecolo22/TorrentStream/actions/workflows/build.yml) and wait for the latest main-branch build to finish successfully. The release is updated automatically after each successful main-branch Android build.
+
+This is a debug APK intended for testing. Android may ask you to allow installation from your browser.
+
 ## Features
 
 - Install and remove HTTPS addon manifests.
