@@ -78,9 +78,10 @@ class NativeTorrentEngine(context: Context) {
         val magnetKey = magnet.substringAfter("btih:", "").substringBefore('&').lowercase()
         if (activeMagnet == magnetKey && phase != "idle" && phase != "error") return true
         if (phase == "starting" || phase == "connecting" || phase == "metadata" || phase == "downloading") {
-            setError("A different native torrent download is already active.")
+            error = "A different native torrent download is already active."
             return false
         }
+        val retryingFailedTorrent = phase == "error"
         synchronized(this) {
             activeMagnet = magnetKey
             phase = "starting"
@@ -94,6 +95,10 @@ class NativeTorrentEngine(context: Context) {
         executor.execute {
             try {
                 if (closing) return@execute
+                if (retryingFailedTorrent) {
+                    handle?.let { runCatching { manager.remove(it) } }
+                    handle = null
+                }
                 if (started.compareAndSet(false, true)) manager.start()
                 phase = "connecting"
                 val safeHash = magnet.substringAfter("btih:", "").substringBefore('&').take(80)
