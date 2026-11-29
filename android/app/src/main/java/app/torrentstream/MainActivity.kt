@@ -112,6 +112,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun playNativeTorrent(title: String?): Boolean {
+            val file = nativeTorrentEngine.playbackFile() ?: return false
+            runOnUiThread {
+                startActivity(Intent(this@MainActivity, PlayerActivity::class.java).apply {
+                    putExtra(PlayerActivity.EXTRA_URL, Uri.fromFile(file).toString())
+                    putExtra(PlayerActivity.EXTRA_TITLE, title ?: file.name)
+                    putExtra(PlayerActivity.EXTRA_NATIVE_TORRENT, true)
+                })
+            }
+            return true
+        }
+
+        @JavascriptInterface
         fun playSavedDownload(storedName: String, title: String?) {
             runOnUiThread {
                 val root = downloadFilesDir.canonicalFile
