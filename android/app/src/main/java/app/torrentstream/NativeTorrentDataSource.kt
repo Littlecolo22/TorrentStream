@@ -49,7 +49,7 @@ class NativeTorrentDataSource(
         uri = dataSpec.uri
         position = dataSpec.position
         val availableLength = (engine.statusFileLength() - position).coerceAtLeast(0L)
-        remaining = if (dataSpec.length == C.LENGTH_UNSET) availableLength else minOf(dataSpec.length, availableLength)
+        remaining = if (dataSpec.length == C.LENGTH_UNSET.toLong()) availableLength else minOf(dataSpec.length, availableLength)
         if (position > engine.statusFileLength()) throw IOException("Invalid torrent video seek position.")
         return remaining
     }
