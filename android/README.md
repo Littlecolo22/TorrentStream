@@ -25,7 +25,7 @@ The website browser player still uses WebTorrent and therefore depends on WebRTC
 
 The native path currently downloads and verifies the selected video file before it appears in App Downloads. Tap the saved file to play it with ExoPlayer. Progressive play-before-download-completes is not implemented yet.
 
-The native torrent engine runs while the app is open. Background downloading after the app is closed is not enabled yet.
+The native torrent engine runs while the app process remains alive. Background downloading after the app is closed is not enabled yet. Progressive playback depends on peers supplying the early pieces in order; slow or unavailable pieces can cause buffering.
 
 ## Privacy and storage
 
