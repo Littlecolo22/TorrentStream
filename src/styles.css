@@ -2445,3 +2445,105 @@ html{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){
   .detail-hero-stage{animation:none!important;transform:none!important}
 }
+
+
+/* Scroll repair: keep the title detail page in normal document flow. */
+.detail-view,
+.detail-view .detail-panel,
+.detail-view .detail-hero-stage,
+.detail-view .detail-copy{
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  contain:none!important;
+  touch-action:pan-y!important;
+}
+.detail-view{
+  position:relative!important;
+  min-height:100vh!important;
+  padding-bottom:calc(110px + env(safe-area-inset-bottom))!important;
+  overscroll-behavior-y:auto!important;
+}
+.detail-view .detail-panel{
+  display:block!important;
+  position:relative!important;
+  transform:none!important;
+}
+.detail-view .detail-hero-stage{
+  display:grid!important;
+  grid-template-columns:minmax(160px,240px) minmax(0,1fr)!important;
+  animation:none!important;
+  transform:none!important;
+  perspective:none!important;
+  transform-style:flat!important;
+}
+.detail-view .detail-hero-stage>.detail-poster{
+  position:relative!important;
+  flex:none!important;
+  height:clamp(280px,58svh,560px)!important;
+  max-height:none!important;
+}
+.detail-view .detail-copy{overflow:visible!important;contain:none!important}
+@media(max-width:650px){
+  .detail-view .detail-hero-stage{display:flex!important;flex-direction:column!important;gap:0!important}
+  .detail-view .detail-hero-stage>.detail-poster{width:100%!important;height:clamp(280px,58svh,520px)!important}
+}
+.detail-view .episode-browser,
+.detail-view .sources-panel,
+.detail-view .season-group{overflow:visible!important;max-height:none!important}
+
+/* Featured artwork is the full-bleed background, not a framed poster card. */
+.featured-stage{
+  width:100%!important;
+  margin:0 0 34px!important;
+  padding:0!important;
+  perspective:none!important;
+  transform:none!important;
+  transform-style:flat!important;
+  contain:none!important;
+}
+.featured-stage .featured-hero-carousel{
+  width:100%!important;
+  height:clamp(480px,76svh,780px)!important;
+  min-height:clamp(480px,76svh,780px)!important;
+  max-height:none!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.featured-stage .featured-hero-slide,
+.featured-stage .featured-hero-slide:first-child,
+.featured-stage .featured-hero-slide:last-child{
+  position:relative!important;
+  min-height:100%!important;
+  height:100%!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background-image:linear-gradient(90deg,rgba(5,7,10,.78) 0%,rgba(5,7,10,.34) 48%,rgba(5,7,10,.06) 100%),var(--hero-art)!important;
+  background-size:cover!important;
+  background-position:center 35%!important;
+}
+.featured-stage .nuvio-hero-shade{background:linear-gradient(0deg,rgba(5,7,10,.65),transparent 52%)!important}
+.featured-stage .featured-hero-dots{margin:14px 0 0!important}
+@supports (animation-timeline:view()){
+  .featured-stage{
+    animation:featured-background-blur linear both!important;
+    animation-timeline:view()!important;
+    animation-range:exit 0% exit 100%!important;
+  }
+  @keyframes featured-background-blur{
+    from{filter:blur(0)}
+    to{filter:blur(12px)}
+  }
+}
+@media(max-width:760px){
+  .featured-stage{width:calc(100% + 32px)!important;margin:0 -16px 28px!important;padding:0!important}
+  .featured-stage .featured-hero-carousel{height:72svh!important;min-height:440px!important;max-height:680px!important;border-radius:0!important}
+  .featured-stage .featured-hero-slide{padding:24px!important;background-position:58% center!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .featured-stage{animation:none!important;filter:none!important}
+}
