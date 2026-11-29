@@ -2736,3 +2736,8 @@ html{scroll-behavior:auto}
   aspect-ratio:2/3!important;
   height:auto!important;
 }
+
+
+.download-manager-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:0 12px 12px}
+.download-manager-actions .secondary{display:inline-flex;align-items:center;gap:6px}
+.download-manager-actions .danger{color:#ff7777;border-color:rgba(255,100,100,.35)}
