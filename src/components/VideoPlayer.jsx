@@ -36,9 +36,11 @@ export default function VideoPlayer({stream,onClose}){
      setStatus('Torrent engine ready · Finding peers…');
      const client=new WebTorrent();torrentClient=client;
      client.on('error',err=>fail('Torrent engine error: '+(err?.message||'unknown error')));
-     client.add(stream.infoHash,{announce:stream.announce||[]},torrent=>{
+     client.add(stream.infoHash,{announce:stream.announce||[],noPeersIntervalTime:15},torrent=>{
       if(disposed)return;
       torrent.on('error',err=>fail('Torrent transfer failed: '+(err?.message||'unknown error')));
+      torrent.on('noPeers',announceType=>{if(!disposed&&(torrent.numPeers||0)===0)setStatus(announceType==='tracker'?'No WebRTC peers found on the trackers yet. This torrent may only have ordinary TCP/UDP peers.':'No browser-compatible peers found yet. Waiting for WebRTC peers…')});
+      torrent.on('warning',err=>{if(!disposed&&err?.message)setStatus('Torrent tracker warning: '+err.message)});
       const videoFile=file=>/\.(mp4|m4v|webm|ogv|mov|mkv)$/i.test(file.name||'');
       const file=Number.isInteger(stream.fileIdx)&&torrent.files[stream.fileIdx]&&videoFile(torrent.files[stream.fileIdx])?torrent.files[stream.fileIdx]:torrent.files.filter(videoFile).sort((a,b)=>b.length-a.length)[0];
       if(!file){fail('Torrent metadata loaded, but no supported video file was found.');return}
