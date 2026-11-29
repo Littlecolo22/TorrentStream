@@ -18,7 +18,6 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
-    private lateinit var nativeTorrentEngine: NativeTorrentEngine
     private val appUrl = "https://torrentstream-92n.pages.dev"
     private val activeDownloads = ConcurrentHashMap<String, FileOutputStream>()
     private val downloadFilesDir by lazy { File(filesDir, "downloads").apply { mkdirs() } }
@@ -26,7 +25,6 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        nativeTorrentEngine = NativeTorrentEngine(this)
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
@@ -103,12 +101,21 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun startNativeTorrentDownload(magnet: String, title: String?): Boolean {
-            return nativeTorrentEngine.startDownload(magnet, title)
+            return runCatching {
+                val intent = Intent(this@MainActivity, TorrentDownloadService::class.java).apply {
+                    action = TorrentDownloadService.ACTION_START
+                    putExtra(TorrentDownloadService.EXTRA_MAGNET, magnet)
+                    putExtra(TorrentDownloadService.EXTRA_TITLE, title)
+                }
+                androidx.core.content.ContextCompat.startForegroundService(this@MainActivity, intent)
+                true
+            }.getOrDefault(false)
         }
 
         @JavascriptInterface
         fun nativeTorrentStatus(): String {
-            return nativeTorrentEngine.statusJson()
+            return NativeTorrentEngine.activeInstance?.statusJson()
+                ?: """{"phase":"idle","progress":0,"peers":0,"downloadRate":0,"downloaded":0,"total":0,"fileName":"","storedName":"","error":""}"""
         }
 
         @JavascriptInterface
@@ -178,7 +185,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         activeDownloads.values.forEach { runCatching { it.close() } }; activeDownloads.clear()
-        if (::nativeTorrentEngine.isInitialized) nativeTorrentEngine.close()
         if (::webView.isInitialized) webView.destroy()
         super.onDestroy()
     }
