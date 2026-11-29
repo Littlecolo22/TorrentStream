@@ -1,9 +1,15 @@
 name: Build TorrentStream
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   web:
     runs-on: ubuntu-latest
@@ -17,6 +23,7 @@ jobs:
       - run: npm run build
       - name: Verify Pages output
         run: test -f dist/index.html
+
   android:
     runs-on: ubuntu-latest
     steps:
@@ -30,9 +37,24 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         run: gradle -p android assembleDebug
-      - name: Upload Android APK
+      - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: torrentstream-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
+      - name: Publish latest APK to GitHub Releases
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Latest Android APK
+          body: |
+            Automatically updated after a successful Android build from the main branch.
+
+            Download **app-debug.apk** below and install it on your Android device. This is a debug build for testing.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
+          make_latest: true
+          fail_on_unmatched_files: true
