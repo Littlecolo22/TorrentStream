@@ -39,7 +39,9 @@ class TorrentDownloadService : Service() {
                 return START_STICKY
             }
             ACTION_STOP -> {
-                engine?.stopDownload(intent?.getStringExtra(EXTRA_HASH).orEmpty().ifBlank { JSONObject(engine?.statusJson() ?: "{}").optString("hash") })
+                val hash = intent?.getStringExtra(EXTRA_HASH).orEmpty().ifBlank { JSONObject(engine?.statusJson() ?: "{}").optString("hash") }
+                engine?.stopDownload(hash)
+                persistActiveQueue()
                 updateNotification()
                 val remaining = runCatching { org.json.JSONArray(engine?.statusListJson() ?: "[]").length() }.getOrDefault(0)
                 if (remaining == 0) {
@@ -53,13 +55,13 @@ class TorrentDownloadService : Service() {
             }
             ACTION_START, null -> {
                 startForeground(NOTIFICATION_ID, buildNotification("Connecting to torrent…", 0, false, true))
-                val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
-                val magnet = intent?.getStringExtra(EXTRA_MAGNET) ?: preferences.getString(KEY_MAGNET, null)
-                val title = intent?.getStringExtra(EXTRA_TITLE) ?: preferences.getString(KEY_TITLE, null)
-                if (!magnet.isNullOrBlank()) {
-                    preferences.edit().putString(KEY_MAGNET, magnet).putString(KEY_TITLE, title).apply()
+                if (intent?.getStringExtra(EXTRA_MAGNET).isNullOrBlank()) {
+                    restoreActiveQueue()
+                } else {
+                    val magnet = intent.getStringExtra(EXTRA_MAGNET)!!
+                    val title = intent.getStringExtra(EXTRA_TITLE)
                     val accepted = engine?.startDownload(magnet, title) == true
-                    if (!accepted) updateNotification()
+                    if (accepted) persistActiveQueue() else updateNotification()
                 }
                 handler.removeCallbacks(updater)
                 handler.post(updater)
@@ -68,8 +70,49 @@ class TorrentDownloadService : Service() {
         return START_STICKY
     }
 
+
+    /** Persist every in-flight magnet so Android service restarts can recover the queue. */
+    private fun persistActiveQueue() {
+        val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val all = runCatching { org.json.JSONArray(engine?.statusListJson() ?: "[]") }.getOrNull()
+            ?: org.json.JSONArray()
+        val saved = org.json.JSONArray()
+        for (index in 0 until all.length()) {
+            val item = all.optJSONObject(index) ?: continue
+            val phase = item.optString("phase")
+            if (phase in setOf("complete", "error", "stopped", "idle")) continue
+            val magnet = item.optString("magnet")
+            if (magnet.isBlank()) continue
+            saved.put(JSONObject().put("magnet", magnet).put("title", item.optString("title")))
+        }
+        preferences.edit().putString(KEY_QUEUE, saved.toString()).apply()
+        if (saved.length() == 0) preferences.edit().remove(KEY_MAGNET).remove(KEY_TITLE).apply()
+    }
+
+    private fun restoreActiveQueue() {
+        val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val raw = preferences.getString(KEY_QUEUE, null)
+        val queue = runCatching { org.json.JSONArray(raw ?: "[]") }.getOrNull()
+        var restored = 0
+        if (queue != null) {
+            for (index in 0 until queue.length()) {
+                val item = queue.optJSONObject(index) ?: continue
+                val magnet = item.optString("magnet")
+                if (magnet.isBlank()) continue
+                if (engine?.startDownload(magnet, item.optString("title")) == true) restored++
+            }
+        }
+        if (restored == 0 && (queue == null || queue.length() == 0)) {
+            val legacy = preferences.getString(KEY_MAGNET, null)
+            if (!legacy.isNullOrBlank()) engine?.startDownload(legacy, preferences.getString(KEY_TITLE, null))
+        }
+        handler.removeCallbacks(updater)
+        handler.post(updater)
+    }
+
     private val updater = object : Runnable {
         override fun run() {
+            persistActiveQueue()
             updateNotification()
             val active = runCatching { org.json.JSONArray(engine?.statusListJson() ?: "[]") }.getOrNull()
             val stillRunning = active?.let { array ->
@@ -170,6 +213,7 @@ class TorrentDownloadService : Service() {
         private const val PREFERENCES = "active_torrent"
         private const val KEY_MAGNET = "magnet"
         private const val KEY_TITLE = "title"
+        private const val KEY_QUEUE = "active_queue_json"
         private const val CHANNEL_ID = "torrent_downloads"
         private const val NOTIFICATION_ID = 4107
     }
