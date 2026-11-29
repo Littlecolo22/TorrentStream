@@ -4,4 +4,19 @@ function endpoint(addon,resource,type,id){if(!supportsResource(addon,resource,ty
 async function json(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Provider request failed ('+r.status+').');return r.json()}
 export async function fetchMeta(addon,type,id){const data=await json(endpoint(addon,'meta',type,id));return data.meta||null}
 export async function fetchStreams(addon,type,id){const data=await json(endpoint(addon,'stream',type,id));return Array.isArray(data.streams)?data.streams:[]}
-export function normalizeStream(stream){if(!stream||typeof stream.url!=='string')return null;let url;try{url=new URL(stream.url)}catch{return null}if(!['https:','http:'].includes(url.protocol))return null;return{url:url.href,title:stream.title||stream.name||'Provider stream',behaviorHints:stream.behaviorHints||{},description:stream.description||''}}
+export function inspectStream(stream){
+  if(!stream||typeof stream!=='object')return{stream:null,reason:'Provider returned an empty or invalid stream entry.'};
+  const rawUrl=typeof stream.url==='string'?stream.url.trim():'';
+  if(!rawUrl){
+    if(stream.infoHash||stream.magnet||stream.fileIdx!==undefined)return{stream:null,reason:'Torrent-only reference; this browser player requires a direct media URL.'};
+    if(stream.externalUrl)return{stream:null,reason:'Provider returned an external page, not a direct media URL.'};
+    return{stream:null,reason:'No direct media URL was included.'};
+  }
+  let url;try{url=new URL(rawUrl)}catch{return{stream:null,reason:'Provider returned a malformed media URL.'}}
+  if(!['https:','http:'].includes(url.protocol))return{stream:null,reason:url.protocol==='magnet:'?'Torrent magnet link; torrent playback is not supported.':'Unsupported URL scheme: '+url.protocol};
+  const mimeType=stream.mimeType||stream.mime_type||stream.behaviorHints?.mimeType||'';
+  const path=url.pathname.toLowerCase();
+  const format=/\\.m3u8$/.test(path)?'HLS':/\\.mpd$/.test(path)||/dash/i.test(mimeType)?'DASH':/\\.(mp4|m4v)$/.test(path)?'MP4':/\\.webm$/.test(path)?'WebM':mimeType||'Direct URL';
+  return{stream:{url:url.href,title:stream.title||stream.name||'Provider stream',behaviorHints:stream.behaviorHints||{},description:stream.description||'',mimeType,format},reason:null};
+}
+export function normalizeStream(stream){return inspectStream(stream).stream}
