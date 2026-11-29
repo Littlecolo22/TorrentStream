@@ -2642,3 +2642,14 @@ html{scroll-behavior:auto}
 
 /* Remove the content wrapper's top inset above the full-bleed featured artwork. */
 .content.content-featured-home{padding-top:0!important}
+
+
+/* Expanded movie and series search controls. */
+.search-toolbar{display:grid;gap:12px;margin:12px 0 22px}
+.search-toolbar .searchbox{width:100%;max-width:none;position:relative}
+.search-filters{display:flex;flex-wrap:wrap;gap:8px}
+.search-filters select{min-width:0;flex:1 1 125px;max-width:190px;padding:10px 12px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:10px;background:var(--panel,rgba(255,255,255,.06));color:inherit;font:inherit}
+.search-result-group{margin-top:22px}
+.search-result-group .home-catalog-head{margin-bottom:12px}
+.search-result-group .search-movie-grid{margin-bottom:10px}
+@media(max-width:560px){.search-filters select{flex:1 1 calc(33.333% - 8px);max-width:none;padding:9px 7px;font-size:12px}.search-toolbar{gap:9px}}
