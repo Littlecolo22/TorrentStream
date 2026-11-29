@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * storage. Playback is offered after the file has completed and been verified.
  */
 class NativeTorrentEngine(context: Context) {
+    companion object { @Volatile var activeInstance: NativeTorrentEngine? = null }
     private val appContext = context.applicationContext
     private val manager = SessionManager()
     private val executor = Executors.newSingleThreadExecutor()
@@ -67,6 +68,7 @@ class NativeTorrentEngine(context: Context) {
     }
 
     init {
+        activeInstance = this
         manager.addListener(listener)
     }
 
@@ -134,6 +136,43 @@ class NativeTorrentEngine(context: Context) {
             phase = "downloading"
             error = ""
         }.onFailure { setError(it.message ?: "Could not select the video file from torrent metadata.") }
+    }
+
+    fun playbackFile(): File? {
+        val current = handle ?: return null
+        if (!current.isValid() || fileIndex < 0) return null
+        return runCatching {
+            val info = current.torrentFile() ?: return null
+            val file = File(info.files().filePath(fileIndex, current.savePath())).canonicalFile
+            val root = workingDir.canonicalFile
+            if (file.path.startsWith(root.path + File.separator)) file else null
+        }.getOrNull()
+    }
+
+    fun awaitPieceAt(filePosition: Long, shouldStop: () -> Boolean): Boolean {
+        val current = handle ?: return false
+        val info = current.torrentFile() ?: return false
+        val files = info.files()
+        if (fileIndex < 0 || filePosition < 0 || filePosition >= totalBytes) return false
+        val pieceLength = info.pieceLength().toLong()
+        if (pieceLength <= 0L) return false
+        val absolutePosition = files.fileOffset(fileIndex) + filePosition
+        val pieceIndex = (absolutePosition / pieceLength).toInt()
+        while (!shouldStop()) {
+            if (!current.isValid()) return false
+            if (current.havePiece(pieceIndex)) return true
+            if (phase == "error" || closing) return false
+            try { Thread.sleep(200) } catch (_: InterruptedException) { Thread.currentThread().interrupt(); return false }
+        }
+        return false
+    }
+
+    fun pieceBoundaryBytes(filePosition: Long): Long {
+        val current = handle ?: return 1L
+        val info = current.torrentFile() ?: return 1L
+        val offset = info.files().fileOffset(fileIndex) + filePosition
+        val remainder = info.pieceLength().toLong() - (offset % info.pieceLength().toLong())
+        return remainder.coerceAtLeast(1L)
     }
 
     fun statusJson(): String {
@@ -213,6 +252,7 @@ class NativeTorrentEngine(context: Context) {
 
     fun close() {
         closing = true
+        if (activeInstance === this) activeInstance = null
         executor.execute {
             runCatching { if (started.get()) manager.stop() }
             started.set(false)
