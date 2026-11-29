@@ -519,3 +519,46 @@ header{
  .media-info b{font-size:11px}
  .detail-view{background:#08090b}
 }
+
+
+/* Subtle water-droplet ripple on navigation taps */
+.nav{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:50%;
+  top:50%;
+  width:18px;
+  height:18px;
+  border:1px solid rgba(210,255,183,.58);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(210,255,183,.2) 0%,rgba(183,244,119,.08) 48%,transparent 72%);
+  opacity:0;
+  pointer-events:none;
+  transform:translate(-50%,-50%) scale(.15);
+}
+.nav:active::before{
+  animation:nav-water-ripple .62s ease-out both;
+}
+.nav:active{
+  transform:scale(.975);
+  transition:transform .12s ease;
+}
+.nav.active{
+  transition:background .24s ease,color .24s ease,box-shadow .24s ease;
+}
+@keyframes nav-water-ripple{
+  0%{opacity:.72;transform:translate(-50%,-50%) scale(.15)}
+  65%{opacity:.3}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(5.2)}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav:active::before{animation:none}
+  .nav:active{transform:none}
+}
