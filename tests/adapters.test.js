@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeManifest, loadManifest, getCatalogUrl, fetchCatalog } from '../src/adapters/manifest.js';
 import { fetchMeta, fetchStreams, normalizeStream, inspectStream, supportsResource } from '../src/adapters/resources.js';
+import { translateMediaItemToEnglish, translateStreamLabelsToEnglish } from '../src/adapters/translation.js';
 
 test('normalizes a manifest and keeps only supported resources', () => {
   const addon = normalizeManifest({
@@ -91,4 +92,44 @@ test('preserves provider MIME type and format on normalized stream', () => {
   const stream = normalizeStream({ url: 'https://cdn.example/stream.mpd', mimeType: 'application/dash+xml' });
   assert.equal(stream.format, 'DASH');
   assert.equal(stream.mimeType, 'application/dash+xml');
+});
+
+
+test('translates provider metadata labels while preserving media IDs and links', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => [[['Hello', 'Hola'], [' world', ' mundo']]]
+  });
+  try {
+    const item = await translateMediaItemToEnglish({
+      id: 'provider:123',
+      name: 'Hola mundo',
+      description: 'Una historia',
+      poster: 'https://cdn.example/poster.jpg',
+      type: 'movie'
+    });
+    assert.equal(item.id, 'provider:123');
+    assert.equal(item.poster, 'https://cdn.example/poster.jpg');
+    assert.equal(item.type, 'movie');
+    assert.equal(item.name, 'Hello world');
+    assert.equal(item.description, 'Hello world');
+    const stream = await translateStreamLabelsToEnglish({
+      title: 'Hola mundo',
+      url: 'https://cdn.example/video.mp4',
+      description: 'Una historia'
+    });
+    assert.equal(stream.url, 'https://cdn.example/video.mp4');
+    assert.equal(stream.title, 'Hello world');
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test('keeps original metadata when translation service is unavailable', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('offline'); };
+  try {
+    const item = await translateMediaItemToEnglish({ id: 'x', name: 'Bonjour' });
+    assert.equal(item.name, 'Bonjour');
+    assert.equal(item.id, 'x');
+  } finally { globalThis.fetch = originalFetch; }
 });
