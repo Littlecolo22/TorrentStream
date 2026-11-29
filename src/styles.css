@@ -1331,3 +1331,65 @@ body{
 @media(prefers-reduced-transparency:reduce){
   .detail-view .detail-panel{background:#171c26!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+
+/* FINAL NAV OVERRIDE: no individual button tile or focus/pressed rectangle. */
+.sidebar button.nav,
+.sidebar button.nav:hover,
+.sidebar button.nav:active,
+.sidebar button.nav:focus,
+.sidebar button.nav:focus-visible,
+.sidebar button.nav.active,
+.sidebar button.nav.active:hover,
+.sidebar button.nav.active:active,
+.sidebar button.nav.active:focus,
+.sidebar button.nav.active:focus-visible{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-color:transparent!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:none!important;
+  outline-offset:0!important;
+  filter:none!important;
+}
+.sidebar button.nav:hover,
+.sidebar button.nav:active,
+.sidebar button.nav.active,
+.sidebar button.nav.active:hover{
+  background:transparent!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+.sidebar button.nav::before,
+.sidebar button.nav::after,
+.sidebar button.nav.active::before,
+.sidebar button.nav.active::after{
+  content:none!important;
+  display:none!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.sidebar button.nav:focus-visible{outline:0!important}
+@media(max-width:760px){
+  .sidebar button.nav,
+  .sidebar button.nav:hover,
+  .sidebar button.nav:active,
+  .sidebar button.nav:focus,
+  .sidebar button.nav:focus-visible,
+  .sidebar button.nav.active,
+  .sidebar button.nav.active:hover,
+  .sidebar button.nav.active:focus-visible{
+    background:transparent!important;
+    background-color:transparent!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    outline:0!important;
+  }
+}
