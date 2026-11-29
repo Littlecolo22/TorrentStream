@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeManifest, loadManifest, getCatalogUrl, fetchCatalog } from '../src/adapters/manifest.js';
-import { fetchMeta, fetchStreams, normalizeStream, supportsResource } from '../src/adapters/resources.js';
+import { fetchMeta, fetchStreams, normalizeStream, inspectStream, supportsResource } from '../src/adapters/resources.js';
 
 test('normalizes a manifest and keeps only supported resources', () => {
   const addon = normalizeManifest({
@@ -67,4 +67,25 @@ test('matches stream providers by declared media types and ID prefixes', () => {
 
 test('allows unrestricted stream resources when no type or ID filters are declared', () => {
   assert.equal(supportsResource({ resources: ['stream'] }, 'stream', 'movie', 'tt123'), true);
+});
+
+
+test('accepts direct HTTP URLs without extensions and detects DASH', () => {
+  const direct = inspectStream({ url: 'https://cdn.example/play?id=42', mimeType: 'video/mp4' });
+  assert.equal(direct.stream.format, 'video/mp4');
+  const dash = inspectStream({ url: 'https://cdn.example/manifest.mpd' });
+  assert.equal(dash.stream.format, 'DASH');
+});
+
+test('reports why non-browser stream entries are rejected', () => {
+  assert.match(inspectStream({ infoHash: 'abcdef', fileIdx: 0 }).reason, /Torrent-only/);
+  assert.match(inspectStream({ url: 'magnet:?xt=urn:btih:abcdef' }).reason, /Torrent magnet/);
+  assert.match(inspectStream({ externalUrl: 'https://example.com/watch' }).reason, /external page/);
+  assert.match(inspectStream({ title: 'Missing URL' }).reason, /No direct media URL/);
+});
+
+test('preserves provider MIME type and format on normalized stream', () => {
+  const stream = normalizeStream({ url: 'https://cdn.example/stream.mpd', mimeType: 'application/dash+xml' });
+  assert.equal(stream.format, 'DASH');
+  assert.equal(stream.mimeType, 'application/dash+xml');
 });
