@@ -2048,3 +2048,10 @@ body{
 .featured-hero-dot.active{width:22px!important;background:#fff!important}
 .featured-hero-dot:focus-visible{outline:2px solid #fff!important;outline-offset:4px}
 @media(max-width:760px){.featured-hero-dots{margin:-18px 0 26px;gap:8px}.featured-hero-dot{width:6px!important;height:6px!important;min-width:6px!important;min-height:6px!important}.featured-hero-dot.active{width:19px!important}}
+
+
+/* Remove the heavy dark drop shadow from the featured movie posters */
+.featured-hero-carousel>.featured-hero-slide{
+  box-shadow:none!important;
+  filter:none!important;
+}
