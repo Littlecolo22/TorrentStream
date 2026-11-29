@@ -27,19 +27,19 @@ class TorrentDownloadService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_PAUSE -> {
-                engine?.pauseDownload(intent?.getStringExtra(EXTRA_HASH) ?: "")
+                engine?.pauseDownload(intent?.getStringExtra(EXTRA_HASH).orEmpty().ifBlank { JSONObject(engine?.statusJson() ?: "{}").optString("hash") })
                 updateNotification()
                 return START_STICKY
             }
             ACTION_RESUME -> {
-                engine?.resumeDownload(intent?.getStringExtra(EXTRA_HASH) ?: "")
+                engine?.resumeDownload(intent?.getStringExtra(EXTRA_HASH).orEmpty().ifBlank { JSONObject(engine?.statusJson() ?: "{}").optString("hash") })
                 updateNotification()
                 handler.removeCallbacks(updater)
                 handler.post(updater)
                 return START_STICKY
             }
             ACTION_STOP -> {
-                engine?.stopDownload(intent?.getStringExtra(EXTRA_HASH) ?: "")
+                engine?.stopDownload(intent?.getStringExtra(EXTRA_HASH).orEmpty().ifBlank { JSONObject(engine?.statusJson() ?: "{}").optString("hash") })
                 updateNotification()
                 val remaining = runCatching { org.json.JSONArray(engine?.statusListJson() ?: "[]").length() }.getOrDefault(0)
                 if (remaining == 0) {
