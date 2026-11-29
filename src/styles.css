@@ -35,3 +35,47 @@
 .player-foot .secondary,.player-foot .primary{display:inline-flex;align-items:center;gap:7px}
 .player-help{padding:0 15px 13px;margin:0;color:#8e9098;font-size:10px;line-height:1.5}
 .player-dialog{max-height:94vh;overflow:auto}
+
+
+/* Cross-platform layout, touch targets, safe areas and desktop sizing */
+html{min-height:100%;background:#101114; -webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh;min-height:100vh;overscroll-behavior-y:contain;padding-bottom:env(safe-area-inset-bottom)}
+button,a,input{touch-action:manipulation}
+button{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #b4f36b;outline-offset:3px}
+.shell{min-height:100dvh;min-height:100vh}
+.main{min-width:0}
+.content{width:100%}
+video{max-width:100%}
+@media(min-width:761px){
+  .sidebar{padding-top:max(27px,env(safe-area-inset-top))}
+  header{padding-left:clamp(28px,5vw,72px);padding-right:clamp(28px,5vw,72px)}
+  .content{padding-left:clamp(28px,5vw,72px);padding-right:clamp(28px,5vw,72px)}
+}
+@media(max-width:760px){
+  .sidebar{padding-top:max(27px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  header{padding-top:env(safe-area-inset-top);height:calc(60px + env(safe-area-inset-top))}
+  .content{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(17px,env(safe-area-inset-right))}
+  .nav{min-height:48px}
+  .primary,.secondary,.hero-button,.catalog-chip{min-height:40px}
+  .cover{height:clamp(170px,58vw,240px)}
+  .detail-poster{max-width:min(100%,220px)}
+  .player-backdrop{padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+  .player-dialog{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  .video-stage video{max-height:65dvh;min-height:180px}
+}
+@media(max-width:380px){
+  .welcome{align-items:flex-start;gap:12px}
+  .welcome h1{font-size:24px}
+  .welcome .primary{padding:10px;font-size:11px}
+  .hero-copy{padding:24px 18px}
+  .hero h2{font-size:27px}
+  .stream-row{flex-wrap:wrap}
+  .stream-row>div{width:100%}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+  .player-dialog{max-height:96dvh}
+  .video-stage video{max-height:70dvh;min-height:120px}
+  .player-head{padding:8px 12px}
+  .player-help{display:none}
+}
