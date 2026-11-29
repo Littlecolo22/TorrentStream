@@ -165,6 +165,9 @@ class TorrentDownloadService : Service() {
         const val EXTRA_MAGNET = "torrent_magnet"
         const val EXTRA_TITLE = "torrent_title"
         const val EXTRA_HASH = "torrent_hash"
+        private const val PREFERENCES = "active_torrent"
+        private const val KEY_MAGNET = "magnet"
+        private const val KEY_TITLE = "title"
         private const val CHANNEL_ID = "torrent_downloads"
         private const val NOTIFICATION_ID = 4107
     }
