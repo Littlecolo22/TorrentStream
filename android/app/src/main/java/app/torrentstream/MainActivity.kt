@@ -119,6 +119,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun controlNativeTorrent(action: String): Boolean {
+            val serviceAction = when (action.lowercase()) {
+                "pause" -> TorrentDownloadService.ACTION_PAUSE
+                "resume" -> TorrentDownloadService.ACTION_RESUME
+                "stop" -> TorrentDownloadService.ACTION_STOP
+                else -> return false
+            }
+            return runCatching {
+                val intent = Intent(this@MainActivity, TorrentDownloadService::class.java).setAction(serviceAction)
+                if (serviceAction == TorrentDownloadService.ACTION_STOP) startService(intent)
+                else androidx.core.content.ContextCompat.startForegroundService(this@MainActivity, intent)
+                true
+            }.getOrDefault(false)
+        }
+
+        @JavascriptInterface
         fun nativeTorrentStatus(): String {
             return NativeTorrentEngine.activeInstance?.statusJson()
                 ?: """{"phase":"idle","progress":0,"peers":0,"downloadRate":0,"downloaded":0,"total":0,"fileName":"","storedName":"","error":""}"""
