@@ -4,19 +4,30 @@ function endpoint(addon,resource,type,id){if(!supportsResource(addon,resource,ty
 async function json(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Provider request failed ('+r.status+').');return r.json()}
 export async function fetchMeta(addon,type,id){const data=await json(endpoint(addon,'meta',type,id));return data.meta||null}
 export async function fetchStreams(addon,type,id){const data=await json(endpoint(addon,'stream',type,id));return Array.isArray(data.streams)?data.streams:[]}
+const DEFAULT_WEBRTC_TRACKERS=['wss://tracker.openwebtorrent.com','wss://tracker.btorrent.xyz','wss://tracker.webtorrent.io'];
+function inspectTorrent(stream){
+  const hash=String(stream.infoHash||'').trim().toLowerCase();
+  if(!/^[a-f0-9]{40}$/.test(hash))return{stream:null,reason:'Torrent info-hash is missing or invalid.'};
+  const fileIdx=stream.fileIdx===undefined||stream.fileIdx===null?null:Number(stream.fileIdx);
+  if(fileIdx!==null&&(!Number.isInteger(fileIdx)||fileIdx<0))return{stream:null,reason:'Torrent file index is invalid.'};
+  const supplied=Array.isArray(stream.sources)?stream.sources:[];
+  const announce=Array.from(new Set([...supplied,...DEFAULT_WEBRTC_TRACKERS].filter(x=>typeof x==='string'&&x.startsWith('wss://'))));
+  return{stream:{kind:'torrent',infoHash:hash,fileIdx,announce,title:stream.title||stream.name||'Public-domain torrent',description:stream.description||'',providerName:''},reason:null};
+}
 export function inspectStream(stream){
   if(!stream||typeof stream!=='object')return{stream:null,reason:'Provider returned an empty or invalid stream entry.'};
   const rawUrl=typeof stream.url==='string'?stream.url.trim():'';
   if(!rawUrl){
-    if(stream.infoHash||stream.magnet||stream.fileIdx!==undefined)return{stream:null,reason:'Torrent-only reference; this browser player requires a direct media URL.'};
+    if(stream.infoHash)return inspectTorrent(stream);
+    if(stream.magnet||stream.fileIdx!==undefined)return{stream:null,reason:'Torrent reference is incomplete; a valid info-hash is required.'};
     if(stream.externalUrl)return{stream:null,reason:'Provider returned an external page, not a direct media URL.'};
     return{stream:null,reason:'No direct media URL was included.'};
   }
   let url;try{url=new URL(rawUrl)}catch{return{stream:null,reason:'Provider returned a malformed media URL.'}}
-  if(!['https:','http:'].includes(url.protocol))return{stream:null,reason:url.protocol==='magnet:'?'Torrent magnet link; torrent playback is not supported.':'Unsupported URL scheme: '+url.protocol};
+  if(!['https:','http:'].includes(url.protocol))return{stream:null,reason:url.protocol==='magnet:'?'Torrent magnet link; only validated info-hash torrent entries are supported.':'Unsupported URL scheme: '+url.protocol};
   const mimeType=stream.mimeType||stream.mime_type||stream.behaviorHints?.mimeType||'';
   const path=url.pathname.toLowerCase();
-  const format=/\\.m3u8$/.test(path)?'HLS':/\\.mpd$/.test(path)||/dash/i.test(mimeType)?'DASH':/\\.(mp4|m4v)$/.test(path)?'MP4':/\\.webm$/.test(path)?'WebM':mimeType||'Direct URL';
-  return{stream:{url:url.href,title:stream.title||stream.name||'Provider stream',behaviorHints:stream.behaviorHints||{},description:stream.description||'',mimeType,format},reason:null};
+  const format=/\.m3u8$/.test(path)?'HLS':/\.mpd$/.test(path)||/dash/i.test(mimeType)?'DASH':/\.(mp4|m4v)$/.test(path)?'MP4':/\.webm$/.test(path)?'WebM':mimeType||'Direct URL';
+  return{stream:{kind:'direct',url:url.href,title:stream.title||stream.name||'Provider stream',behaviorHints:stream.behaviorHints||{},description:stream.description||'',mimeType,format},reason:null};
 }
 export function normalizeStream(stream){return inspectStream(stream).stream}
