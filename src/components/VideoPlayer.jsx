@@ -35,7 +35,7 @@ export default function VideoPlayer({stream,onClose}){
      client.add(stream.infoHash,{announce:stream.announce||[]},torrent=>{
       if(disposed)return;
       torrent.on('error',err=>fail('Torrent transfer failed: '+(err?.message||'unknown error')));
-      const videoFile=(file)=>/\\.(mp4|m4v|webm|ogv|mov|mkv)$/i.test(file.name||'');
+      const videoFile=(file)=>/\.(mp4|m4v|webm|ogv|mov|mkv)$/i.test(file.name||'');
       const file=Number.isInteger(stream.fileIdx)&&torrent.files[stream.fileIdx]&&videoFile(torrent.files[stream.fileIdx])?torrent.files[stream.fileIdx]:torrent.files.filter(videoFile).sort((a,b)=>b.length-a.length)[0];
       if(!file){fail('Torrent metadata loaded, but no supported video file was found.');return}
       setStatus('Found '+file.name+'. Connecting to WebRTC peers…');
