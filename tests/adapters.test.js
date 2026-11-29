@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeManifest, loadManifest, getCatalogUrl, fetchCatalog } from '../src/adapters/manifest.js';
-import { fetchMeta, fetchStreams, normalizeStream } from '../src/adapters/resources.js';
+import { fetchMeta, fetchStreams, normalizeStream, supportsResource } from '../src/adapters/resources.js';
 
 test('normalizes a manifest and keeps only supported resources', () => {
   const addon = normalizeManifest({
@@ -54,4 +54,17 @@ test('filters unsafe or malformed stream URLs', () => {
   assert.equal(normalizeStream({ url: 'javascript:alert(1)' }), null);
   assert.equal(normalizeStream({ url: 'not a URL' }), null);
   assert.equal(normalizeStream({ url: 'https://cdn.example/video.mp4', name: 'Direct video' }).title, 'Direct video');
+});
+
+
+test('matches stream providers by declared media types and ID prefixes', () => {
+  const provider = { types: ['movie'], resources: [{ name: 'stream', types: ['movie'], idPrefixes: ['tt'] }] };
+  assert.equal(supportsResource(provider, 'stream', 'movie', 'tt123'), true);
+  assert.equal(supportsResource(provider, 'stream', 'series', 'tt123'), false);
+  assert.equal(supportsResource(provider, 'stream', 'movie', 'kitsu:123'), false);
+  assert.equal(supportsResource(provider, 'catalog', 'movie', 'tt123'), false);
+});
+
+test('allows unrestricted stream resources when no type or ID filters are declared', () => {
+  assert.equal(supportsResource({ resources: ['stream'] }, 'stream', 'movie', 'tt123'), true);
 });
