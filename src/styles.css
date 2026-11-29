@@ -1937,3 +1937,13 @@ body{
     filter:drop-shadow(0 0 9px rgba(175,205,255,.14));
   }
 }
+
+
+/* Search page: recommended movie posters in a vertical, scrollable grid */
+.search-recommendations{width:100%;margin-top:8px}
+.search-movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px;align-items:start}
+.search-movie-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;min-width:0}
+.search-movie-card .cover{width:100%;aspect-ratio:2/3;height:auto;min-height:0;border-radius:10px;overflow:hidden}
+.search-movie-card .cover img{width:100%;height:100%;object-fit:cover}
+.search-movie-card .media-info{width:100%;padding:9px 2px 5px}
+@media(max-width:760px){.search-movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.search-movie-card .cover{aspect-ratio:2/3}}
