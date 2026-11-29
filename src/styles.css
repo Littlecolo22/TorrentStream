@@ -2677,3 +2677,14 @@ html{scroll-behavior:auto}
 .catalog-page .catalog-results .media-info{padding:7px 1px}
 .catalog-page .catalog-results .media-info b{font-size:clamp(10px,1.15vw,13px)}
 .catalog-page .catalog-results .media-info small{font-size:clamp(9px,1vw,11px)}
+
+
+/* Minimal transparent back control for full catalog pages */
+.catalog-back-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:38px;padding:7px 10px;border:0;border-radius:8px;
+  background:transparent;color:inherit;font:600 12px inherit;
+  cursor:pointer;transition:background .18s ease,opacity .18s ease;
+}
+.catalog-back-button:hover{background:rgba(255,255,255,.08)}
+.catalog-back-button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
