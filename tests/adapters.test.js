@@ -77,9 +77,12 @@ test('accepts direct HTTP URLs without extensions and detects DASH', () => {
   assert.equal(dash.stream.format, 'DASH');
 });
 
-test('reports why non-browser stream entries are rejected', () => {
-  assert.match(inspectStream({ infoHash: 'abcdef', fileIdx: 0 }).reason, /Torrent-only/);
-  assert.match(inspectStream({ url: 'magnet:?xt=urn:btih:abcdef' }).reason, /Torrent magnet/);
+test('recognizes browser torrent streams and explains unsupported entries', () => {
+  const torrent = inspectStream({ infoHash: '0123456789abcdef0123456789abcdef01234567', fileIdx: 0 });
+  assert.equal(torrent.stream.kind, 'torrent');
+  assert.equal(torrent.stream.infoHash, '0123456789abcdef0123456789abcdef01234567');
+  assert.match(inspectStream({ infoHash: 'abcdef', fileIdx: 0 }).reason, /info-hash.*invalid/);
+  assert.match(inspectStream({ url: 'magnet:?xt=urn:btih:abcdef' }).reason, /info-hash/);
   assert.match(inspectStream({ externalUrl: 'https://example.com/watch' }).reason, /external page/);
   assert.match(inspectStream({ title: 'Missing URL' }).reason, /No direct media URL/);
 });
