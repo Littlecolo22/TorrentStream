@@ -34,7 +34,7 @@ class TorrentDownloadService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_START, null -> {
-                startForeground(NOTIFICATION_ID, buildNotification("Connecting to torrent…", 0, false))
+                startForeground(NOTIFICATION_ID, buildNotification("Connecting to torrent…", 0, false, true))
                 val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
                 val magnet = intent?.getStringExtra(EXTRA_MAGNET) ?: preferences.getString(KEY_MAGNET, null)
                 val title = intent?.getStringExtra(EXTRA_TITLE) ?: preferences.getString(KEY_TITLE, null)
@@ -76,10 +76,11 @@ class TorrentDownloadService : Service() {
             else -> "Connecting · $peers peers"
         }
         val determinate = phase == "downloading" || phase == "complete"
-        notificationManager.notify(NOTIFICATION_ID, buildNotification(message, percent, determinate))
+        val ongoing = phase != "complete" && phase != "error" && phase != "idle"
+        notificationManager.notify(NOTIFICATION_ID, buildNotification(message, percent, determinate, ongoing))
     }
 
-    private fun buildNotification(message: String, progress: Int, determinate: Boolean): Notification {
+    private fun buildNotification(message: String, progress: Int, determinate: Boolean, ongoing: Boolean): Notification {
         val openApp = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -93,12 +94,26 @@ class TorrentDownloadService : Service() {
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setContentIntent(pending)
-            .setOngoing((!determinate) || progress < 100)
+            .setOngoing(ongoing)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+
+        if (phaseAllowsStopAction(message)) {
+            val stopIntent = Intent(this, TorrentDownloadService::class.java).apply { action = ACTION_STOP }
+            val stopPending = PendingIntent.getService(
+                this, 1, stopIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop download", stopPending)
+        }
         if (determinate) builder.setProgress(100, progress, false)
-        else builder.setProgress(0, 0, true)
+        else if (ongoing) builder.setProgress(0, 0, true)
         return builder.build()
+    }
+
+    private fun phaseAllowsStopAction(message: String): Boolean {
+        return !message.contains("Download complete", ignoreCase = true) &&
+            !message.contains("failed", ignoreCase = true)
     }
 
     private fun createNotificationChannel() {
