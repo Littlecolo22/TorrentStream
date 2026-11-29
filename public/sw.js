@@ -1,4 +1,4 @@
-const CACHE_NAME = 'torrentstream-shell-v1';
+const CACHE_NAME = 'torrentstream-shell-v2';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
