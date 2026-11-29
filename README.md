@@ -29,12 +29,16 @@ Vite writes the static site to `dist`.
 
 ## Cloudflare Pages
 
+The Cloudflare Pages project is named `torrentstream` and is connected to this repository's `main` branch.
+
 - Framework preset: Vite
 - Build command: `npm run build`
 - Build output directory: `dist`
+- Root directory: repository root
 - Functions directory: `functions/`
+- Production URL: https://torrentstream-92n.pages.dev
 
-The repository includes `wrangler.toml` and a GitHub Actions build workflow. Connect this repository to Cloudflare Pages to deploy.
+New commits to `main` trigger production deployments. Pull requests and other branches use preview deployments. The repository includes `wrangler.toml` and a GitHub Actions workflow that runs adapter tests and verifies the production build output.
 
 ## Provider compatibility
 
