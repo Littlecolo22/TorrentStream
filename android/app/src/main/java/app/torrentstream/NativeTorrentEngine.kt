@@ -49,6 +49,7 @@ class NativeTorrentEngine(context: Context) {
                 AlertType.ADD_TORRENT -> {
                     val torrent = (alert as AddTorrentAlert).handle()
                     handle = torrent
+                    phase = "metadata"
                     runCatching { torrent.resume() }
                     selectVideoFile(torrent)
                 }
@@ -128,12 +129,14 @@ class NativeTorrentEngine(context: Context) {
 
     fun statusJson(): String {
         val current = handle
-        if (current != null && current.isValid() && fileIndex >= 0) {
+        if (current != null && current.isValid()) {
             runCatching {
-                val progress = current.fileProgress()
-                if (fileIndex < progress.size) downloadedBytes = progress[fileIndex].coerceAtLeast(0L)
-                if (phase == "downloading" && totalBytes > 0 && downloadedBytes >= totalBytes) {
-                    executor.execute { finishDownload(current) }
+                if (fileIndex >= 0) {
+                    val progress = current.fileProgress()
+                    if (fileIndex < progress.size) downloadedBytes = progress[fileIndex].coerceAtLeast(0L)
+                    if (phase == "downloading" && totalBytes > 0 && downloadedBytes >= totalBytes) {
+                        executor.execute { finishDownload(current) }
+                    }
                 }
                 val status = current.status()
                 return JSONObject()
