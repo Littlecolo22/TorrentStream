@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalizeManifest, loadManifest, getCatalogUrl, fetchCatalog } from '../src/adapters/manifest.js';
+import { fetchMeta, fetchStreams, normalizeStream } from '../src/adapters/resources.js';
+
+test('normalizes a manifest and keeps only supported resources', () => {
+  const addon = normalizeManifest({
+    id: 'org.example.media', name: 'Example Media',
+    resources: ['catalog', 'unknown', { name: 'meta' }, { name: 'stream' }],
+    types: ['movie'], catalogs: [{ type: 'movie', id: 'popular', name: 'Popular' }]
+  }, 'https://media.example/manifest.json');
+  assert.deepEqual(addon.resources, ['catalog', { name: 'meta' }, { name: 'stream' }]);
+  assert.equal(addon.baseUrl, 'https://media.example/');
+  assert.equal(addon.catalogs[0].id, 'popular');
+});
+
+test('rejects incomplete manifests', () => {
+  assert.throws(() => normalizeManifest({ name: 'Missing id' }, 'https://x.example/manifest.json'), /provider id and name/);
+});
+
+test('rejects non-HTTPS manifest URLs before fetching', async () => {
+  await assert.rejects(loadManifest('http://media.example/manifest.json'), /must use HTTPS/);
+});
+
+test('loads an HTTPS manifest', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ id: 'x', name: 'X', resources: ['catalog'] }) });
+  try {
+    const addon = await loadManifest('https://media.example/manifest.json');
+    assert.equal(addon.id, 'x');
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test('builds encoded catalog URLs and fetches catalog metadata', async () => {
+  const addon = { baseUrl: 'https://media.example/', resources: ['catalog'] };
+  assert.equal(getCatalogUrl(addon, { type: 'movie', id: 'a b' }), 'https://media.example/catalog/movie/a%20b.json');
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ metas: [{ id: 'one' }] }) });
+  try { assert.deepEqual(await fetchCatalog(addon, { type: 'movie', id: 'popular' }), [{ id: 'one' }]); }
+  finally { globalThis.fetch = originalFetch; }
+});
+
+test('fetches metadata and streams from declared resources', async () => {
+  const addon = { baseUrl: 'https://media.example/', resources: ['meta', 'stream'] };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async url => ({ ok: true, json: async () => String(url).includes('/meta/') ? { meta: { id: 'm1' } } : { streams: [{ url: 'https://cdn.example/video.m3u8' }] } });
+  try {
+    assert.deepEqual(await fetchMeta(addon, 'movie', 'm1'), { id: 'm1' });
+    assert.equal((await fetchStreams(addon, 'movie', 'm1')).length, 1);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test('filters unsafe or malformed stream URLs', () => {
+  assert.equal(normalizeStream({ url: 'javascript:alert(1)' }), null);
+  assert.equal(normalizeStream({ url: 'not a URL' }), null);
+  assert.equal(normalizeStream({ url: 'https://cdn.example/video.mp4', name: 'Direct video' }).title, 'Direct video');
+});
