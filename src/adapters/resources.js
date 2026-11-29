@@ -50,7 +50,7 @@ export function inspectStream(stream){
   if(!['https:','http:'].includes(url.protocol))return{stream:null,reason:'Unsupported URL scheme: '+url.protocol};
   const mimeType=stream.mimeType||stream.mime_type||stream.behaviorHints?.mimeType||'';
   const path=url.pathname.toLowerCase();
-  const format=/\\.m3u8$/.test(path)?'HLS':/\\.mpd$/.test(path)||/dash/i.test(mimeType)?'DASH':/\\.(mp4|m4v)$/.test(path)?'MP4':/\\.webm$/.test(path)?'WebM':mimeType||'Direct URL';
+  const format=/\.m3u8$/.test(path)?'HLS':/\.mpd$/.test(path)||/dash/i.test(mimeType)?'DASH':/\.(mp4|m4v)$/.test(path)?'MP4':/\.webm$/.test(path)?'WebM':mimeType||'Direct URL';
   return{stream:{kind:'direct',url:url.href,title:stream.title||stream.name||'Provider stream',behaviorHints:stream.behaviorHints||{},description:stream.description||'',mimeType,format},reason:null};
 }
 export function normalizeStream(stream){return inspectStream(stream).stream}
