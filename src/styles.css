@@ -2040,3 +2040,11 @@ body{
   .featured-hero-carousel{width:calc(100% + 4px)!important;max-width:none!important}
   .featured-hero-carousel>.featured-hero-slide{min-height:300px!important}
 }
+
+
+/* Position indicators directly below the featured movie poster carousel */
+.featured-hero-dots{display:flex;align-items:center;justify-content:center;gap:9px;margin:-25px 0 34px;position:relative;z-index:3}
+.featured-hero-dot{appearance:none;-webkit-appearance:none;display:block;width:7px!important;height:7px!important;min-width:7px!important;min-height:7px!important;padding:0!important;margin:0!important;border:0!important;border-radius:999px!important;background:rgba(255,255,255,.38)!important;box-shadow:none!important;cursor:pointer;transition:width .2s ease,background .2s ease,opacity .2s ease}
+.featured-hero-dot.active{width:22px!important;background:#fff!important}
+.featured-hero-dot:focus-visible{outline:2px solid #fff!important;outline-offset:4px}
+@media(max-width:760px){.featured-hero-dots{margin:-18px 0 26px;gap:8px}.featured-hero-dot{width:6px!important;height:6px!important;min-width:6px!important;min-height:6px!important}.featured-hero-dot.active{width:19px!important}}
