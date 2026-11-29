@@ -101,7 +101,7 @@ class TorrentDownloadService : Service() {
             else -> "Connecting · $peers peers"
         }
         val determinate = phase == "downloading" || phase == "complete"
-        val ongoing = phase != "complete" && phase != "error" && phase != "idle"
+        val ongoing = activeCount > 0 || (phase != "complete" && phase != "error" && phase != "idle")
         notificationManager.notify(NOTIFICATION_ID, buildNotification(message, percent, determinate, ongoing))
     }
 
