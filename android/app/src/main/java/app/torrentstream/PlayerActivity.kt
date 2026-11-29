@@ -1,6 +1,8 @@
 package app.torrentstream
 
 import android.net.Uri
+import android.media.MediaCodecList
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
@@ -10,6 +12,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.ui.PlayerView
 
 class PlayerActivity : AppCompatActivity() {
@@ -36,9 +40,32 @@ class PlayerActivity : AppCompatActivity() {
             title.text = "Invalid or unsupported media URL"
             return
         }
-        player = ExoPlayer.Builder(this).build().also { exo ->
+        val renderersFactory = DefaultRenderersFactory(this)
+            .setEnableDecoderFallback(true)
+        player = ExoPlayer.Builder(this, renderersFactory).build().also { exo ->
             playerView.player = exo
             exo.setMediaItem(MediaItem.fromUri(Uri.parse(url)))
+            exo.addAnalyticsListener(object : AnalyticsListener {
+                override fun onVideoDecoderInitialized(
+                    eventTime: AnalyticsListener.EventTime,
+                    decoderName: String,
+                    initializedTimestampMs: Long,
+                    initializationDurationMs: Long
+                ) {
+                    val hardware = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos
+                            .firstOrNull { it.name == decoderName }?.isHardwareAccelerated == true
+                    } else {
+                        !decoderName.contains("google", ignoreCase = true) &&
+                            !decoderName.contains("software", ignoreCase = true)
+                    }
+                    title.text = if (hardware) {
+                        "Hardware-accelerated decoding · $decoderName"
+                    } else {
+                        "Software decoding · $decoderName"
+                    }
+                }
+            })
             exo.addListener(object : Player.Listener {
                 override fun onPlayerError(error: PlaybackException) {
                     title.text = "Playback error: ${error.errorCodeName}"
