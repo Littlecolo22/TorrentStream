@@ -886,3 +886,8 @@ header{
 .recent-search-popover button:hover{background:#303238}
 .recent-search-popover .clear-recent{color:#b4f36b;border-top:1px solid #383a40;margin-top:4px}
 @media(max-width:760px){.poster-large .home-row .media-card{width:150px;flex-basis:150px}.detail-compact .detail-panel,.preference-detail.detail-compact{grid-template-columns:95px 1fr}.detail-compact .detail-poster{height:145px}}
+
+.poster-radius-0 .cover{border-radius:0!important}
+.poster-radius-4 .cover{border-radius:4px!important}
+.poster-radius-8 .cover{border-radius:8px!important}
+.poster-radius-14 .cover{border-radius:14px!important}
