@@ -9,7 +9,7 @@ This folder contains the native Android wrapper for the hosted TorrentStream web
 - Saves provider downloads in app-private storage.
 - Includes a native libtorrent4j engine for Android torrent downloads. It supports conventional TCP/UDP peers, UDP trackers, DHT and peer exchange, unlike browser-only WebTorrent.
 - Selects the largest supported video file in a torrent and prioritizes it while downloading.
-- Plays completed native torrent downloads from the app's Downloads page.
+- Starts native torrent playback as soon as metadata is available, while ExoPlayer waits for verified pieces.\n- Keeps native downloads running in an Android foreground service with a progress notification when the app is minimized or the screen is off.\n- Requests notification permission on Android 13+ and restores the active magnet if Android recreates the service.
 
 ## Build
 
@@ -23,9 +23,11 @@ The current libtorrent4j 2.1.0-39 Android binaries require Android API 28 or new
 
 The website browser player still uses WebTorrent and therefore depends on WebRTC-capable peers. In the Android app, magnet downloads are routed through native libtorrent4j, which can connect to ordinary BitTorrent TCP/UDP peers and use DHT/PEX.
 
-The native path currently downloads and verifies the selected video file before it appears in App Downloads. Tap the saved file to play it with ExoPlayer. Progressive play-before-download-completes is not implemented yet.
+The Android native path uses libtorrent4j and a piece-aware Media3 data source. Playback can begin before the full file finishes downloading; ExoPlayer waits for each requested piece to be verified before reading it. The completed video is copied into App Downloads.
 
-The native torrent engine runs while the app process remains alive. Background downloading after the app is closed is not enabled yet. Progressive playback depends on peers supplying the early pieces in order; slow or unavailable pieces can cause buffering.
+Downloads run in a foreground service and can continue while the app is minimized or the screen is off. The service persists the active magnet so Android can restore it if the service is recreated. Android may still stop foreground services under system restrictions, and this has not yet been validated on a physical device.
+
+Progressive playback depends on peers supplying the requested pieces. If early or seek-target pieces are unavailable, playback can buffer. Browser playback still depends on WebRTC-capable peers; the Android native engine can use ordinary TCP/UDP peers, DHT and PEX.
 
 ## Privacy and storage
 
