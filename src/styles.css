@@ -460,3 +460,5 @@ header{
 .catalog-page-heading p{margin:0;color:#a4a9b4;font-size:12px}
 .catalog-page .catalog-results{margin-top:0}
 @media(max-width:600px){.catalog-page-heading{align-items:flex-start;flex-wrap:wrap}.catalog-page-heading .text-action{margin-left:auto}}
+
+.stream-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}.download-jobs{margin-bottom:18px}.download-job-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}.download-job-copy b,.download-job-copy small{display:block;overflow-wrap:anywhere}.download-job-copy b{font-size:12px}.download-job-copy small{font-size:10px;color:#92949b}.download-progress{height:5px;width:100%;background:#34363b;border-radius:10px;overflow:hidden}.download-progress i{height:100%;display:block;background:#b4f36b;border-radius:10px;transition:width .2s}.download-file{cursor:default}.saved-item>strong{font-size:11px;color:#b4f36b}@media(max-width:650px){.stream-actions{flex-direction:column;align-items:stretch}.stream-actions button{white-space:nowrap}.download-job-copy{max-width:calc(100vw - 150px)}}
