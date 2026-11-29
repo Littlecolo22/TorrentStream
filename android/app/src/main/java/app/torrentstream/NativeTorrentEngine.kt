@@ -167,6 +167,8 @@ class NativeTorrentEngine(context: Context) {
         return false
     }
 
+    fun statusFileLength(): Long = totalBytes
+
     fun pieceBoundaryBytes(filePosition: Long): Long {
         val current = handle ?: return 1L
         val info = current.torrentFile() ?: return 1L
