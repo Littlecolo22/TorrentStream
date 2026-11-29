@@ -473,3 +473,49 @@ header{
 @media(max-width:600px){.catalog-page-heading{align-items:flex-start;flex-wrap:wrap}.catalog-page-heading .text-action{margin-left:auto}}
 
 .stream-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}.download-jobs{margin-bottom:18px}.download-job-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}.download-job-copy b,.download-job-copy small{display:block;overflow-wrap:anywhere}.download-job-copy b{font-size:12px}.download-job-copy small{font-size:10px;color:#92949b}.download-progress{height:5px;width:100%;background:#34363b;border-radius:10px;overflow:hidden}.download-progress i{height:100%;display:block;background:#b4f36b;border-radius:10px;transition:width .2s}.download-file{cursor:default}.saved-item>strong{font-size:11px;color:#b4f36b}@media(max-width:650px){.stream-actions{flex-direction:column;align-items:stretch}.stream-actions button{white-space:nowrap}.download-job-copy{max-width:calc(100vw - 150px)}}
+
+/* Nuvio-inspired cinematic home refresh */
+:root{--nuvio-accent:#f4f4f5}
+.shell{background:#08090b}
+.main{background:#08090b}
+.content{max-width:1500px;padding-top:clamp(20px,3vw,42px)}
+.welcome{margin-bottom:22px}
+.welcome .eyebrow{letter-spacing:.17em}
+.welcome h1{font-size:clamp(29px,4vw,43px);letter-spacing:-.045em;font-weight:750}
+.nuvio-hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(260px,37vw,440px);overflow:hidden;margin:10px 0 38px;padding:clamp(22px,4vw,48px);border-radius:22px;background:#17191e;background-image:linear-gradient(90deg,rgba(7,8,11,.96) 0%,rgba(7,8,11,.78) 37%,rgba(7,8,11,.12) 100%),linear-gradient(0deg,rgba(7,8,11,.8),transparent 65%),var(--hero-art);background-position:center;background-size:cover;box-shadow:0 24px 65px rgba(0,0,0,.3)}
+.nuvio-hero-copy{position:relative;z-index:2;width:min(520px,90%);padding:10px 0}
+.nuvio-hero-copy h2{margin:12px 0 8px;font-size:clamp(30px,5vw,56px);line-height:1.03;letter-spacing:-.045em}
+.nuvio-hero-copy p{color:#d0d2d8;font-size:13px;margin:0 0 20px}
+.nuvio-hero-copy .primary{min-height:44px;padding:0 20px;border-radius:8px}
+.nuvio-hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(8,9,11,.38),transparent 45%)}
+.nuvio-section-head{margin:0 0 18px}
+.home-catalog{margin:0 0 34px}
+.home-catalog-head{margin-bottom:13px}
+.home-catalog-head h3{font-size:18px;letter-spacing:-.025em}
+.home-row{gap:14px;padding:3px 2px 16px;scroll-snap-type:x mandatory}
+.media-card{scroll-snap-align:start}
+.media-card .cover{border-radius:10px;background:#181a20;box-shadow:0 5px 20px rgba(0,0,0,.2);transition:transform .2s ease,box-shadow .2s ease}
+.media-card:hover .cover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.38)}
+.media-info b{font-size:12px;font-weight:600}
+.media-info small{font-size:10px;color:#898d97}
+.detail-view{background:#08090b}
+.detail-view .detail-panel{max-width:1180px}
+.detail-view .detail-poster{border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.4)}
+.detail-view .detail-copy h2{letter-spacing:-.04em}
+.sources-panel{background:#111318;border:1px solid rgba(255,255,255,.09);border-radius:14px}
+.stream-row{border-color:rgba(255,255,255,.08)}
+@media(max-width:760px){
+ .content{padding-left:16px;padding-right:16px;padding-top:18px}
+ .welcome{margin-bottom:16px}
+ .welcome p{font-size:12px}
+ .nuvio-hero{min-height:300px;margin:8px -2px 29px;padding:20px;border-radius:15px;background-position:58% center}
+ .nuvio-hero-copy{width:100%}
+ .nuvio-hero-copy h2{font-size:32px;max-width:90%}
+ .nuvio-hero-copy p{font-size:11px}
+ .nuvio-section-head{margin-bottom:13px}
+ .home-catalog{margin-bottom:27px}
+ .home-catalog-head h3{font-size:16px}
+ .home-row{gap:11px}
+ .media-info b{font-size:11px}
+ .detail-view{background:#08090b}
+}
