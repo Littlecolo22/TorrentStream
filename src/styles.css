@@ -2679,12 +2679,36 @@ html{scroll-behavior:auto}
 .catalog-page .catalog-results .media-info small{font-size:clamp(9px,1vw,11px)}
 
 
-/* Minimal transparent back control for full catalog pages */
-.catalog-back-button{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  min-height:38px;padding:7px 10px;border:0;border-radius:8px;
-  background:transparent;color:inherit;font:600 12px inherit;
-  cursor:pointer;transition:background .18s ease,opacity .18s ease;
+/* Glass navigation button, anchored to the left of the catalog page. */
+.catalog-page-heading{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:14px!important;
 }
-.catalog-back-button:hover{background:rgba(255,255,255,.08)}
+.catalog-back-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:42px;min-width:94px;padding:9px 16px;
+  border:1px solid rgba(255,255,255,.17);border-radius:13px;
+  background:rgba(24,26,31,.58);color:inherit;
+  -webkit-backdrop-filter:blur(22px) saturate(1.45);
+  backdrop-filter:blur(22px) saturate(1.45);
+  box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.09);
+  font:600 12px/1 inherit;cursor:pointer;
+  transform:translateX(0) scale(1);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease,opacity .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.catalog-back-button:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
+.catalog-back-button:active{transform:translateX(-5px) scale(.96);background:rgba(255,255,255,.18)}
+.catalog-back-button:disabled{opacity:.65;cursor:default}
 .catalog-back-button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.catalog-page.is-leaving{pointer-events:none;animation:catalog-slide-home .26s cubic-bezier(.2,.75,.25,1) both}
+@keyframes catalog-slide-home{
+  from{opacity:1;transform:translateX(0)}
+  to{opacity:0;transform:translateX(48px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .catalog-page.is-leaving{animation:none!important}
+}
